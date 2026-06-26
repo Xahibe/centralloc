@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// Calcule la distance en mètres entre deux points GPS (formule de Haversine)
 function haversine(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const R = 6371000; // rayon de la Terre en mètres
+  const R = 6371000;
   const toRad = (deg: number) => (deg * Math.PI) / 180;
   const dLat = toRad(lat2 - lat1);
   const dLng = toRad(lng2 - lng1);
@@ -13,19 +12,6 @@ function haversine(lat1: number, lng1: number, lat2: number, lng2: number): numb
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
 }
-
-type NearbyProperty = {
-  id: string;
-  title: string;
-  location: string | null;
-  pricePerMonth: number | null;
-  sanitaryScore: number | null;
-  latitude: number | null;
-  longitude: number | null;
-  distance: number;
-  photos: Array<{ url: string | null }>;
-  agency: { name: string | null };
-};
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -59,14 +45,14 @@ export async function GET(request: NextRequest) {
     });
 
     const nearby = allProperties
-      .map((property: (typeof allProperties)[number]) => ({
+      .map((property: any) => ({
         ...property,
-        distance: haversine(lat, lng, property.latitude!, property.longitude!),
+        distance: haversine(lat, lng, property.latitude as number, property.longitude as number),
       }))
-      .filter((property: { distance: number }) => property.distance <= radius)
-      .sort((a: { distance: number }, b: { distance: number }) => a.distance - b.distance)
+      .filter((property: any) => property.distance <= radius)
+      .sort((a: any, b: any) => a.distance - b.distance)
       .slice(0, 20)
-      .map((p: { id: string; title: string; location: string | null; pricePerMonth: number | null; sanitaryScore: number | null; latitude: number; longitude: number; distance: number; photos: Array<{ url: string | null }>; agency: { name: string | null } }) => ({
+      .map((p: any) => ({
         id: p.id,
         title: p.title,
         location: p.location,
