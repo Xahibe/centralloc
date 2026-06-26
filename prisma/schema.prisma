@@ -1,0 +1,177 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PropertyType {
+  APARTMENT
+  HOUSE
+  HOTEL_ROOM
+  VILLA
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+enum LeadStatus {
+  SENT
+  RENTED
+  LOST
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PAID
+}
+
+model Agency {
+  id             String     @id @default(cuid())
+  name           String
+  contactEmail   String
+  leadEmail      String
+  phone          String?
+  logoUrl        String?
+  commissionRate Float      @default(10.0)
+  active         Boolean    @default(true)
+  verified       Boolean    @default(false)
+  properties     Property[]
+  leads          Lead[]
+  invoices       Invoice[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model Property {
+  id                  String             @id @default(cuid())
+  agencyId            String
+  agency              Agency             @relation(fields: [agencyId], references: [id])
+  title               String
+  description         String             @db.Text
+  type                PropertyType
+  location            String
+  address             String?
+  latitude            Float?
+  longitude           Float?
+  area                Int?
+  bedrooms            Int?
+  bathrooms           Int?
+  amenities           String[]
+  pricePerNight       Float?
+  pricePerMonth       Float
+  currency            String             @default("XOF")
+  sanitaryScore       Int                @default(3)
+  sanitaryComment     String?
+  sanitaryControlDate DateTime?
+  published           Boolean            @default(false)
+  views               Int                @default(0)
+  photos              Photo[]
+  availability        Availability[]
+  leads               Lead[]
+  reviews             Review[]
+  visitSlots          VisitSlot[]
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+}
+
+model Photo {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id])
+  url        String
+  order      Int      @default(0)
+}
+
+model Availability {
+  id         String             @id @default(cuid())
+  propertyId String
+  property   Property           @relation(fields: [propertyId], references: [id])
+  date       DateTime
+  status     AvailabilityStatus
+  @@unique([propertyId, date])
+}
+
+model Lead {
+  id              String     @id @default(cuid())
+  propertyId      String
+  property        Property   @relation(fields: [propertyId], references: [id])
+  agencyId        String
+  agency          Agency     @relation(fields: [agencyId], references: [id])
+  clientName      String
+  clientEmail     String
+  clientPhone     String?
+  desiredDates    String?
+  message         String?    @db.Text
+  leadCode        String     @unique
+  status          LeadStatus @default(SENT)
+  emailSent       Boolean    @default(false)
+  emailRetryCount Int        @default(0)
+  location        Location?
+  review          Review?
+  visitSlot       VisitSlot?
+  createdAt       DateTime   @default(now())
+}
+
+model Location {
+  id               String           @id @default(cuid())
+  leadId           String           @unique
+  lead             Lead             @relation(fields: [leadId], references: [id])
+  monthlyRent      Float
+  leaseStartDate   DateTime
+  leaseEndDate     DateTime?
+  commissionMonths Int              @default(12)
+  active           Boolean          @default(true)
+  invoices         CommissionLine[]
+}
+
+model Invoice {
+  id          String           @id @default(cuid())
+  agencyId    String
+  agency      Agency           @relation(fields: [agencyId], references: [id])
+  month       DateTime
+  totalAmount Float
+  status      InvoiceStatus    @default(UNPAID)
+  lines       CommissionLine[]
+  createdAt   DateTime         @default(now())
+}
+
+model CommissionLine {
+  id         String   @id @default(cuid())
+  invoiceId  String
+  invoice    Invoice  @relation(fields: [invoiceId], references: [id])
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id])
+  amount     Float
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  leadId     String   @unique
+  lead       Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  rating     Int
+  comment    String?  @db.Text
+  createdAt  DateTime @default(now())
+}
+
+model VisitSlot {
+  id         String   @id @default(cuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  date       DateTime
+  available  Boolean  @default(true)
+  leadId     String?  @unique
+  lead       Lead?    @relation(fields: [leadId], references: [id])
+}
+
+model Admin {
+  id       String @id @default(cuid())
+  email    String @unique
+  password String
+}
