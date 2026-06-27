@@ -3,7 +3,14 @@ import { prisma } from "@/lib/prisma";
 export async function GET() {
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
-  const staticPages = [
+  // Type pour les pages avec lastmod optionnel
+  type SitemapPage = {
+    url: string;
+    lastmod?: string;
+    priority: string;
+  };
+
+  const staticPages: SitemapPage[] = [
     { url: `${baseUrl}/`, priority: "1.0" },
     { url: `${baseUrl}/search`, priority: "0.8" },
     { url: `${baseUrl}/nearby`, priority: "0.7" },
@@ -14,7 +21,7 @@ export async function GET() {
     select: { id: true, updatedAt: true },
   });
 
-  const propertyPages = properties.map((p) => ({
+  const propertyPages: SitemapPage[] = properties.map((p) => ({
     url: `${baseUrl}/property/${p.id}`,
     lastmod: p.updatedAt.toISOString(),
     priority: "0.9",
