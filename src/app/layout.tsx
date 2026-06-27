@@ -12,6 +12,7 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
+    icons: "/favicon.svg",
   title: {
     default: "CentralLoc – Trouvez votre chez-vous, en un clic",
     template: "%s | CentralLoc",
