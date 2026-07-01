@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+ import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
+// @ts-ignore
 import "./globals.css";
 import { Providers } from "./providers";
 import { Footer } from "@/components/Footer";
@@ -12,13 +13,13 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-    icons: "/favicon.svg",
+  icons: "/favicon.svg",
   title: {
     default: "CentralLoc – Trouvez votre chez-vous, en un clic",
     template: "%s | CentralLoc",
   },
   description:
-    "Plateforme centralisée de location immobilière en Afrique. Appartements, villas, chambres d'hôtel vérifiées.",
+    "Plateforme centralisée de location immobilière en Afrique. Appartements, villas, chambres d'hôtel vérifiées. Photos réelles, état sanitaire, prix transparents.",
   metadataBase: new URL(process.env.NEXTAUTH_URL || "http://localhost:3000"),
   alternates: { canonical: "/" },
   openGraph: {
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
     siteName: "CentralLoc",
     title: "CentralLoc – Trouvez votre chez-vous, en un clic",
     description:
-      "Plateforme centralisée de location immobilière en Afrique.",
+      "Plateforme centralisée de location immobilière en Afrique. Appartements, villas, chambres d'hôtel vérifiées.",
   },
   twitter: {
     card: "summary_large_image",

@@ -62,26 +62,47 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
     },
   });
 
-  const handleFormSubmit = async (data: PropertyFormData) => {
-    try {
-      const formPayload = { ...data, unavailableDates: unavailableDates.map(d => d.toISOString()) };
-      const method = initialData ? "PUT" : "POST";
-      const url = initialData
-        ? `/api/admin/properties/${initialData.id}`
-        : "/api/admin/properties";
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formPayload),
-      });
-      if (!res.ok) throw new Error("Erreur");
-      toast.success(initialData ? "Bien modifié." : "Bien créé.");
-      router.push("/admin/properties");
-      router.refresh();
-    } catch {
-      toast.error("Échec de l'opération.");
-    }
-  };
+ const handleFormSubmit = async (data: PropertyFormData) => {
+  try {
+    const formData = new FormData();
+    
+    // Ajoute toutes les données du formulaire dans FormData
+    Object.entries(data).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        value.forEach((v) => formData.append(key, v));
+      } else if (value !== undefined && value !== null) {
+        formData.append(key, String(value));
+      }
+    });
+
+    // Ajoute les fichiers glissés (s'ils existent)
+    uploadedFiles.forEach((file) => {
+      formData.append("photos", file);
+    });
+
+    // Ajoute les dates d'indisponibilité
+    unavailableDates.forEach((date) => {
+      formData.append("unavailableDates", date.toISOString());
+    });
+
+    const method = initialData ? "PUT" : "POST";
+    const url = initialData
+      ? `/api/admin/properties/${initialData.id}`
+      : "/api/admin/properties";
+
+    const res = await fetch(url, {
+      method,
+      body: formData,
+    });
+
+    if (!res.ok) throw new Error("Erreur");
+    toast.success(initialData ? "Bien modifié." : "Bien créé.");
+    router.push("/admin/properties");
+    router.refresh();
+  } catch {
+    toast.error("Échec de l'opération.");
+  }
+};
 
   const handleCoordinatesChange = (lat: number, lng: number) => {
     setValue("latitude", lat);

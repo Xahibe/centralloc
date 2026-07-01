@@ -2,37 +2,95 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { writeFile } from "fs/promises";
+import path from "path";
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
-  const data = await req.json();
+
   try {
+    const formData = await req.formData();
+
+    // Récupérer les champs texte
+    const title = formData.get("title") as string;
+    const description = formData.get("description") as string;
+    const type = formData.get("type") as string;
+    const location = formData.get("location") as string;
+    const address = formData.get("address") as string | null;
+    const area = formData.get("area") ? parseInt(formData.get("area") as string) : null;
+    const bedrooms = formData.get("bedrooms") ? parseInt(formData.get("bedrooms") as string) : null;
+    const bathrooms = formData.get("bathrooms") ? parseInt(formData.get("bathrooms") as string) : null;
+    const amenities = formData.getAll("amenities") as string[];
+    const pricePerNight = formData.get("pricePerNight") ? parseFloat(formData.get("pricePerNight") as string) : null;
+    const pricePerMonth = parseFloat(formData.get("pricePerMonth") as string);
+    const sanitaryScore = parseInt(formData.get("sanitaryScore") as string) || 3;
+    const sanitaryComment = formData.get("sanitaryComment") as string | null;
+    const sanitaryControlDate = formData.get("sanitaryControlDate") ? new Date(formData.get("sanitaryControlDate") as string) : null;
+    const published = formData.get("published") === "true";
+    const latitude = formData.get("latitude") ? parseFloat(formData.get("latitude") as string) : null;
+    const longitude = formData.get("longitude") ? parseFloat(formData.get("longitude") as string) : null;
+    const agencyId = formData.get("agencyId") as string;
+
+    // Créer la propriété
     const property = await prisma.property.create({
       data: {
-        agencyId: data.agencyId,
-        title: data.title,
-        description: data.description,
-        type: data.type,
-        location: data.location,
-        address: data.address,
-        latitude: data.latitude,
-        longitude: data.longitude,
-        area: data.area,
-        bedrooms: data.bedrooms,
-        bathrooms: data.bathrooms,
-        amenities: data.amenities || [],
-        pricePerNight: data.pricePerNight,
-        pricePerMonth: data.pricePerMonth,
-        sanitaryScore: data.sanitaryScore || 3,
-        sanitaryComment: data.sanitaryComment,
-        sanitaryControlDate: data.sanitaryControlDate ? new Date(data.sanitaryControlDate) : null,
-        published: data.published ?? false,
-        // Photos seront ajoutées par une autre route ou via logique d'upload séparée
+        title,
+        description,
+        type: type as any,
+        location,
+        address,
+        area,
+        bedrooms,
+        bathrooms,
+        amenities: amenities || [],
+        pricePerNight,
+        pricePerMonth,
+        sanitaryScore,
+        sanitaryComment,
+        sanitaryControlDate,
+        published,
+        latitude,
+        longitude,
+        agencyId,
       },
     });
+
+    // Gérer les photos uploadées
+    const photos = formData.getAll("photos") as File[];
+    for (const photo of photos) {
+      if (photo && photo.size > 0) {
+        const buffer = Buffer.from(await photo.arrayBuffer());
+        const filename = `${Date.now()}-${photo.name}`;
+        const uploadPath = path.join(process.cwd(), "public", "uploads", filename);
+        await writeFile(uploadPath, buffer);
+        const url = `/uploads/${filename}`;
+
+        await prisma.photo.create({
+          data: {
+            propertyId: property.id,
+            url,
+            order: 0,
+          },
+        });
+      }
+    }
+
+    // Gérer les dates d’indisponibilité
+    const unavailableDates = formData.getAll("unavailableDates") as string[];
+    for (const dateStr of unavailableDates) {
+      await prisma.availability.create({
+        data: {
+          propertyId: property.id,
+          date: new Date(dateStr),
+          status: "UNAVAILABLE",
+        },
+      });
+    }
+
     return NextResponse.json(property, { status: 201 });
   } catch (error) {
-    return NextResponse.json({ error: "Erreur création bien" }, { status: 500 });
+    console.error(error);
+    return NextResponse.json({ error: "Erreur interne du serveur" }, { status: 500 });
   }
 }
