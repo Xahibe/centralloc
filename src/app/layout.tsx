@@ -5,6 +5,7 @@ import "./globals.css";
 import { Providers } from "./providers";
 import { Footer } from "@/components/Footer";
 import { ConditionalHeader } from "@/components/ConditionalHeader";
+import { Analytics } from '@vercel/analytics/next';
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -53,6 +54,7 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <Footer />
         </Providers>
+        <Analytics />
       </body>
     </html>
   );
