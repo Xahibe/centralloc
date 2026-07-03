@@ -2,8 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { writeFile } from "fs/promises";
-import path from "path";
+import { cloudinary } from "@/lib/cloudinary";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const session = await getServerSession(authOptions);
+  if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+
+  const properties = await prisma.property.findMany({
+    include: {
+      photos: { orderBy: { order: "asc" }, take: 1 },
+      agency: { select: { name: true } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+  return NextResponse.json(properties);
+}
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -12,7 +27,6 @@ export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
 
-    // Récupérer les champs texte
     const title = formData.get("title") as string;
     const description = formData.get("description") as string;
     const type = formData.get("type") as string;
@@ -32,7 +46,6 @@ export async function POST(req: NextRequest) {
     const longitude = formData.get("longitude") ? parseFloat(formData.get("longitude") as string) : null;
     const agencyId = formData.get("agencyId") as string;
 
-    // Créer la propriété
     const property = await prisma.property.create({
       data: {
         title,
@@ -56,41 +69,36 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Gérer les photos uploadées
     const photos = formData.getAll("photos") as File[];
+    let order = 0;
     for (const photo of photos) {
       if (photo && photo.size > 0) {
         const buffer = Buffer.from(await photo.arrayBuffer());
-        const filename = `${Date.now()}-${photo.name}`;
-        const uploadPath = path.join(process.cwd(), "public", "uploads", filename);
-        await writeFile(uploadPath, buffer);
-        const url = `/uploads/${filename}`;
+        const base64 = `data:${photo.type};base64,${buffer.toString("base64")}`;
+        try {
+          const result = await cloudinary.uploader.upload(base64, { folder: "centraloc" });
+          await prisma.photo.create({
+            data: { propertyId: property.id, url: result.secure_url, order },
+          });
+          order++;
+        } catch (uploadError) {
+          console.error("Erreur upload Cloudinary :", uploadError);
+        }
+      }
+    }
 
-        await prisma.photo.create({
-          data: {
-            propertyId: property.id,
-            url,
-            order: 0,
-          },
+    const unavailableDates = formData.getAll("unavailableDates") as string[];
+    for (const dateStr of unavailableDates) {
+      if (dateStr) {
+        await prisma.availability.create({
+          data: { propertyId: property.id, date: new Date(dateStr), status: "UNAVAILABLE" },
         });
       }
     }
 
-    // Gérer les dates d’indisponibilité
-    const unavailableDates = formData.getAll("unavailableDates") as string[];
-    for (const dateStr of unavailableDates) {
-      await prisma.availability.create({
-        data: {
-          propertyId: property.id,
-          date: new Date(dateStr),
-          status: "UNAVAILABLE",
-        },
-      });
-    }
-
-    return NextResponse.json(property, { status: 201 });
-  } catch (error) {
+    return NextResponse.json({ success: true, property }, { status: 201 });
+  } catch (error: any) {
     console.error(error);
-    return NextResponse.json({ error: "Erreur interne du serveur" }, { status: 500 });
+    return NextResponse.json({ error: error.message || "Erreur interne" }, { status: 500 });
   }
 }

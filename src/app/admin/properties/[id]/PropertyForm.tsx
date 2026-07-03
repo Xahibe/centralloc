@@ -9,7 +9,12 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FileUpload } from "@/components/FileUpload";
-import { MapPicker } from "@/components/MapPicker";
+import dynamic from "next/dynamic";
+
+const MapPicker = dynamic(
+  () => import("@/components/MapPicker").then((mod) => mod.MapPicker),
+  { ssr: false }
+);
 import { Calendar } from "@/components/ui/calendar";
 import { toast } from "sonner";
 import { fr } from "date-fns/locale";

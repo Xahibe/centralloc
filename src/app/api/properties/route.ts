@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
+import { cloudinary } from "@/lib/cloudinary";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+
 
 export async function GET(request: NextRequest) {
   try {
