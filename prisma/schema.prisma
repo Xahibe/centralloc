@@ -98,8 +98,8 @@ model Availability {
 
 model Lead {
   id              String     @id @default(cuid())
-  propertyId      String
-  property        Property   @relation(fields: [propertyId], references: [id])
+  propertyId      String?
+  property        Property?  @relation(fields: [propertyId], references: [id])
   agencyId        String
   agency          Agency     @relation(fields: [agencyId], references: [id])
   clientName      String

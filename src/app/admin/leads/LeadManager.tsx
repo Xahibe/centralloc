@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import type { Lead, Location } from "@prisma/client";
 
 type LeadWithRelations = Lead & {
-  property: { title: string };
+  property: { title: string } | null;
   agency: { name: string };
   location: Location | null;
 };
@@ -53,7 +53,7 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
   const columns = [
     { header: "Code", accessor: (l: LeadWithRelations) => l.leadCode },
     { header: "Client", accessor: (l: LeadWithRelations) => l.clientName },
-    { header: "Bien", accessor: (l: LeadWithRelations) => l.property.title },
+    { header: "Bien", accessor: (l: LeadWithRelations) => l.property?.title || "Bien supprimé" },
     { header: "Agence", accessor: (l: LeadWithRelations) => l.agency.name },
     {
       header: "Statut",

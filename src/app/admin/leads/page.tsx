@@ -5,6 +5,9 @@ export const dynamic = "force-dynamic";
 
 export default async function LeadsPage() {
   const leads = await prisma.lead.findMany({
+    where: {
+      property: { isNot: null }, // ne garde que les leads avec un bien existant
+    },
     include: {
       property: { select: { title: true } },
       agency: { select: { name: true } },

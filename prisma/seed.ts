@@ -1,10 +1,9 @@
-import { PrismaClient, PropertyType } from "@prisma/client";
+import { PrismaClient, PropertyType, AvailabilityStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  // Admin
   const hashedPassword = await bcrypt.hash(
     process.env.ADMIN_PASSWORD || "Admin123!",
     12
@@ -18,7 +17,6 @@ async function main() {
     },
   });
 
-  // Agences
   const agency1 = await prisma.agency.upsert({
     where: { id: "agency1" },
     update: {},
@@ -30,6 +28,7 @@ async function main() {
       phone: "+225 01 02 03 04",
       commissionRate: 10.0,
       active: true,
+      verified: true,
     },
   });
 
@@ -44,17 +43,16 @@ async function main() {
       phone: "+225 05 06 07 08",
       commissionRate: 12.0,
       active: true,
+      verified: true,
     },
   });
 
-  // Propriétés
   const propertiesData = [
     {
       agencyId: agency1.id,
       title: "Appartement Cocody - Vue sur lagune",
-      description:
-        "Magnifique appartement meublé de 2 chambres avec vue panoramique sur la lagune. Cuisine équipée, salon spacieux, climatisation.",
-      type: "APARTMENT" as PropertyType,
+      description: "Magnifique appartement meublé de 2 chambres avec vue panoramique sur la lagune. Cuisine équipée, salon spacieux, climatisation.",
+      type: PropertyType.APARTMENT,
       location: "Cocody, Abidjan",
       address: "Rue des Jardins, Cocody",
       latitude: 5.36,
@@ -73,9 +71,8 @@ async function main() {
     {
       agencyId: agency1.id,
       title: "Villa meublée - Zone 4",
-      description:
-        "Villa de standing avec piscine, 3 chambres, idéale pour famille ou expatriés. Gardiennage 24/7.",
-      type: "VILLA" as PropertyType,
+      description: "Villa de standing avec piscine, 3 chambres, idéale pour famille ou expatriés. Gardiennage 24/7.",
+      type: PropertyType.VILLA,
       location: "Zone 4, Abidjan",
       address: "Boulevard de la République",
       latitude: 5.34,
@@ -94,9 +91,8 @@ async function main() {
     {
       agencyId: agency1.id,
       title: "Studio meublé - Plateau",
-      description:
-        "Studio moderne en plein cœur du Plateau, proche des administrations et commerces. Idéal pour professionnel.",
-      type: "APARTMENT" as PropertyType,
+      description: "Studio moderne en plein cœur du Plateau, proche des administrations et commerces. Idéal pour professionnel.",
+      type: PropertyType.APARTMENT,
       location: "Plateau, Abidjan",
       latitude: 5.32,
       longitude: -4.02,
@@ -114,9 +110,8 @@ async function main() {
     {
       agencyId: agency2.id,
       title: "Appartement chic - Marcory",
-      description:
-        "Appartement haut standing, 2 chambres, salle de sport, parking sécurisé. Proche des restaurants et supermarchés.",
-      type: "APARTMENT" as PropertyType,
+      description: "Appartement haut standing, 2 chambres, salle de sport, parking sécurisé. Proche des restaurants et supermarchés.",
+      type: PropertyType.APARTMENT,
       location: "Marcory, Abidjan",
       latitude: 5.33,
       longitude: -4.0,
@@ -134,9 +129,8 @@ async function main() {
     {
       agencyId: agency2.id,
       title: "Chambre d'hôtel - Hôtel Ivoire",
-      description:
-        "Chambre premium avec vue sur la ville, petit-déjeuner inclus, accès piscine et spa.",
-      type: "HOTEL_ROOM" as PropertyType,
+      description: "Chambre premium avec vue sur la ville, petit-déjeuner inclus, accès piscine et spa.",
+      type: PropertyType.HOTEL_ROOM,
       location: "Cocody, Abidjan",
       latitude: 5.35,
       longitude: -4.01,
@@ -154,9 +148,8 @@ async function main() {
     {
       agencyId: agency2.id,
       title: "Maison traditionnelle - Grand-Bassam",
-      description:
-        "Belle maison coloniale rénovée, à 5 minutes de la plage. Jardin tropical, terrasse, hamac.",
-      type: "HOUSE" as PropertyType,
+      description: "Belle maison coloniale rénovée, à 5 minutes de la plage. Jardin tropical, terrasse, hamac.",
+      type: PropertyType.HOUSE,
       location: "Grand-Bassam",
       latitude: 5.2,
       longitude: -3.73,
@@ -177,6 +170,7 @@ async function main() {
     const property = await prisma.property.create({
       data: {
         ...data,
+        type: data.type, // déjà PropertyType
         photos: {
           create: [
             { url: "/sample.jpg", order: 0 },
@@ -189,17 +183,19 @@ async function main() {
             date.setDate(date.getDate() + i);
             return {
               date,
-              status: i % 7 === 0 ? "UNAVAILABLE" : "AVAILABLE",
+              status: i % 7 === 0 ? AvailabilityStatus.UNAVAILABLE : AvailabilityStatus.AVAILABLE,
             };
           }),
         },
       },
     });
 
-    // Ajout de quelques leads d'exemple pour le premier bien
+    // Premier bien reçoit un lead de test (upsert pour éviter les doublons)
     if (data === propertiesData[0]) {
-      await prisma.lead.create({
-        data: {
+      await prisma.lead.upsert({
+        where: { leadCode: "LEAD-20260701-A1B2" },
+        update: {},
+        create: {
           propertyId: property.id,
           agencyId: property.agencyId,
           clientName: "Jean Dupont",

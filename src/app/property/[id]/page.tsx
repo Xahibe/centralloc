@@ -1,39 +1,24 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
-import dynamicMap from "next/dynamic";
 import { ImageGallery } from "@/components/ImageGallery";
 import { SanitaryBadge } from "@/components/SanitaryBadge";
 import { AgencyInfo } from "@/components/AgencyInfo";
 import { ContactForm } from "@/components/ContactForm";
 import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
 import { ReviewList } from "@/components/ReviewList";
+import { PropertyCard } from "@/components/PropertyCard";
+import { MapClientWrapper } from "@/components/MapClientWrapper";
 import { formatPrice, calculateWeightedSanitaryScore } from "@/lib/utils";
 import { Wifi, Wind, Car, ChefHat, ShieldCheck } from "lucide-react";
-import type { Property, Photo, Agency, Availability, Review, Lead } from "@prisma/client";
-
-// Import dynamique pour éviter "window is not defined"
-const MapClient = dynamicMap(
-  () => import("@/components/MapClient").then((mod) => mod.MapClient),
-  { ssr: false }
-);
 
 export const dynamic = "force-dynamic";
 
-interface PropertyDetailPageProps {
+interface Props {
   params: { id: string };
 }
 
-type PropertyFull = Property & {
-  photos: Photo[];
-  agency: Pick<Agency, "id" | "name" | "logoUrl" | "phone" | "contactEmail" | "verified">;
-  availability: Pick<Availability, "date" | "status">[];
-  reviews: (Review & { lead: Pick<Lead, "clientName"> })[];
-};
-
-export default async function PropertyDetailPage({
-  params,
-}: PropertyDetailPageProps) {
-  let property: PropertyFull | null = null;
+export default async function PropertyDetailPage({ params }: Props) {
+  let property: any = null;
 
   try {
     property = await prisma.property.findUnique({
@@ -52,7 +37,7 @@ export default async function PropertyDetailPage({
         },
         availability: {
           where: { date: { gte: new Date() }, status: "UNAVAILABLE" },
-          select: { date: true, status: true },
+          select: { date: true },
         },
         reviews: {
           include: { lead: { select: { clientName: true } } },
@@ -74,7 +59,7 @@ export default async function PropertyDetailPage({
     notFound();
   }
 
-  // Incrémentation des vues
+  // Incrémenter les vues (asynchrone, non bloquant)
   try {
     await prisma.property.update({
       where: { id: property.id },
@@ -84,18 +69,39 @@ export default async function PropertyDetailPage({
     console.error("Erreur mise à jour des vues :", viewError);
   }
 
-  const unavailableDates = property.availability.map((a) => a.date);
-  const galleryImages = property.photos.map((p) => ({
-    url: p.url,
-    alt: property.title,
-  }));
-
   // Score sanitaire pondéré
   const weightedScore = calculateWeightedSanitaryScore(
     property.sanitaryScore,
     property.sanitaryControlDate
   );
   const displayScore = Math.round(weightedScore);
+
+  // Biens similaires (même localité, même type)
+  let similarProperties: any[] = [];
+  try {
+    similarProperties = await prisma.property.findMany({
+      where: {
+        published: true,
+        id: { not: property.id },
+        location: { startsWith: property.location?.split(",")[0] || "" },
+        type: property.type,
+        agency: { active: true },
+      },
+      include: {
+        photos: { take: 1, orderBy: { order: "asc" } },
+        agency: { select: { name: true } },
+      },
+      take: 3,
+    });
+  } catch (similarError) {
+    console.error("Erreur biens similaires :", similarError);
+  }
+
+  const unavailableDates = property.availability.map((a: any) => a.date);
+  const galleryImages = property.photos.map((p: any) => ({
+    url: p.url,
+    alt: property.title,
+  }));
 
   const amenityIcons: Record<string, React.ReactNode> = {
     WiFi: <Wifi className="w-5 h-5" />,
@@ -178,7 +184,7 @@ export default async function PropertyDetailPage({
             </div>
 
             {/* Équipements */}
-            {property.amenities.length > 0 && (
+            {property.amenities?.length > 0 && (
               <div>
                 <h2 className="text-xl font-semibold text-gray-900 mb-4">
                   Équipements
@@ -204,13 +210,13 @@ export default async function PropertyDetailPage({
               <AvailabilityCalendar unavailableDates={unavailableDates} />
             </div>
 
-            {/* Carte */}
+            {/* Carte (via composant client) */}
             {property.latitude != null && property.longitude != null && (
               <div>
                 <h2 className="text-xl font-semibold text-gray-900 mb-4">
                   Localisation
                 </h2>
-                <MapClient
+                <MapClientWrapper
                   latitude={property.latitude}
                   longitude={property.longitude}
                   title={property.title}
@@ -219,8 +225,22 @@ export default async function PropertyDetailPage({
             )}
 
             {/* Avis */}
-            {property.reviews.length > 0 && (
+            {property.reviews?.length > 0 && (
               <ReviewList reviews={property.reviews} />
+            )}
+
+            {/* Biens similaires */}
+            {similarProperties.length > 0 && (
+              <div>
+                <h2 className="text-xl font-semibold text-gray-900 mb-4">
+                  Biens similaires
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {similarProperties.map((p: any) => (
+                    <PropertyCard key={p.id} property={p} />
+                  ))}
+                </div>
+              </div>
             )}
           </div>
 

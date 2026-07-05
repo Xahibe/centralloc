@@ -13,7 +13,6 @@ import { FileUpload } from "@/components/FileUpload";
 import { Calendar } from "@/components/ui/calendar";
 import { toast } from "sonner";
 import { fr } from "date-fns/locale";
-import type { Agency } from "@prisma/client";
 import { Progress } from "@/components/ui/progress";
 
 const MapPicker = dynamic(
@@ -23,9 +22,14 @@ const MapPicker = dynamic(
 
 type PropertyFormData = z.infer<typeof propertySchema>;
 
+interface Agency {
+  id: string;
+  name: string;
+}
+
 interface PropertyFormProps {
   initialData?: any;
-  agencies: Pick<Agency, "id" | "name">[];
+  agencies: Agency[];
 }
 
 const steps = [
