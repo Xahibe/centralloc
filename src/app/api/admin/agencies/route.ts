@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 
 export async function GET() {
   try {
+    const { prisma } = await import("@/lib/prisma");
+    const { getServerSession } = await import("next-auth");
+    const { authOptions } = await import("@/lib/auth");
+
     const session = await getServerSession(authOptions);
     if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+
     const agencies = await prisma.agency.findMany({ orderBy: { createdAt: "desc" } });
     return NextResponse.json(agencies);
   } catch (error) {
@@ -16,8 +18,13 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const { prisma } = await import("@/lib/prisma");
+  const { getServerSession } = await import("next-auth");
+  const { authOptions } = await import("@/lib/auth");
+
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+
   try {
     const data = await req.json();
     const agency = await prisma.agency.create({
@@ -40,8 +47,13 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
+  const { prisma } = await import("@/lib/prisma");
+  const { getServerSession } = await import("next-auth");
+  const { authOptions } = await import("@/lib/auth");
+
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+
   try {
     const data = await req.json();
     const agency = await prisma.agency.update({
@@ -65,8 +77,13 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const { prisma } = await import("@/lib/prisma");
+  const { getServerSession } = await import("next-auth");
+  const { authOptions } = await import("@/lib/auth");
+
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+
   try {
     const { id } = await req.json();
     await prisma.agency.delete({ where: { id } });
