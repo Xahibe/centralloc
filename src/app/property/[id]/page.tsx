@@ -210,7 +210,7 @@ export default async function PropertyDetailPage({ params }: Props) {
               <AvailabilityCalendar unavailableDates={unavailableDates} />
             </div>
 
-            {/* Carte (via composant client) */}
+            {/* Carte (via composant client wrapper) */}
             {property.latitude != null && property.longitude != null && (
               <div>
                 <h2 className="text-xl font-semibold text-gray-900 mb-4">
