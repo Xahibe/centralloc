@@ -3,10 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   try {
+    // Pendant le build, NEXTAUTH_SECRET n'est pas encore chargée → on retourne []
+    if (!process.env.NEXTAUTH_SECRET) {
+      return NextResponse.json([]);
+    }
     const session = await getServerSession(authOptions);
     if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
     const agencies = await prisma.agency.findMany({ orderBy: { createdAt: "desc" } });
