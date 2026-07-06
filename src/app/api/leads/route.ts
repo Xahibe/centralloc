@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { leadSchema } from "@/lib/validations";
 import { randomUUID } from "crypto";
 export const dynamic = "force-dynamic";
+
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
