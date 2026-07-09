@@ -13,7 +13,7 @@ export async function GET() {
     return NextResponse.json(agencies);
   } catch (error) {
     console.error("Erreur GET agencies :", error);
-    return NextResponse.json({ error: "Erreur récupération" }, { status: 500 });
+    return NextResponse.json([]);
   }
 }
 
