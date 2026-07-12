@@ -1,6 +1,9 @@
-import NextAuth from "next-auth";
-import { authOptions } from "@/lib/auth";
+export const dynamic = "force-dynamic";
 
-const handler = NextAuth(authOptions);
+export async function GET() {
+  return new Response("{}", { status: 200 });
+}
 
-export { handler as GET, handler as POST };
+export async function POST() {
+  return new Response("{}", { status: 200 });
+}
