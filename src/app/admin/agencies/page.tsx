@@ -13,12 +13,6 @@ export default async function AgenciesPage() {
       </div>
     );
   } catch (error) {
-    console.error("Erreur chargement agences :", error);
-    return (
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Agences</h1>
-        <p className="text-red-500">Impossible de charger les agences.</p>
-      </div>
-    );
+    return <div><h1 className="text-2xl font-bold text-gray-900 mb-6">Agences</h1><p className="text-red-500">Impossible de charger les agences.</p></div>;
   }
 }
