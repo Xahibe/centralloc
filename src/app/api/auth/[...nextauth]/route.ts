@@ -1,13 +1,6 @@
-export const dynamic = "force-dynamic";
+import NextAuth from "next-auth";
+import { authOptions } from "@/lib/auth";
 
-export async function GET(req: Request) {
-  const { authOptions } = await import("@/lib/auth");
-  const NextAuth = (await import("next-auth")).default;
-  return NextAuth(authOptions)(req, {} as any);
-}
+const handler = NextAuth(authOptions);
 
-export async function POST(req: Request) {
-  const { authOptions } = await import("@/lib/auth");
-  const NextAuth = (await import("next-auth")).default;
-  return NextAuth(authOptions)(req, {} as any);
-}
+export { handler as GET, handler as POST };
