@@ -41,14 +41,17 @@ export async function POST(request: NextRequest) {
 
     // Envoi d'email optionnel (si configuré)
     if (process.env.ENABLE_EMAILS === "true") {
-      const { sendLeadEmail } = await import("@/lib/emailService");
-      await sendLeadEmail({
-        to: agency.leadEmail,
-        leadCode,
-        clientName: data.clientName,
-        propertyTitle: property.title,
-        agencyName: agency.name,
-      });
+      const emailService = (await import("@/lib/emailService")) as any;
+      const sendLeadEmail = emailService.sendLeadEmail ?? emailService.default;
+      if (typeof sendLeadEmail === "function") {
+        await sendLeadEmail({
+          to: agency.leadEmail,
+          leadCode,
+          clientName: data.clientName,
+          propertyTitle: property.title,
+          agencyName: agency.name,
+        });
+      }
     }
 
     return NextResponse.json({ success: true, leadCode }, { status: 201 });
