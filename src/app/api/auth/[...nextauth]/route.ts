@@ -1,26 +1,25 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-// Gère GET et POST en transmettant à NextAuth de manière dynamique
-export async function GET(req: NextRequest, ctx: { params: { nextauth: string[] } }) {
-  return handleAuth(req, ctx);
+export async function GET(req: NextRequest, ctx: any) {
+  return handle(req, ctx);
 }
 
-export async function POST(req: NextRequest, ctx: { params: { nextauth: string[] } }) {
-  return handleAuth(req, ctx);
+export async function POST(req: NextRequest, ctx: any) {
+  return handle(req, ctx);
 }
 
-async function handleAuth(req: NextRequest, ctx: { params: { nextauth: string[] } }) {
-  // Pendant le build, NEXTAUTH_SECRET n'est pas encore disponible → on retourne un objet vide
+async function handle(req: NextRequest, ctx: any) {
+  // Pendant le build, NEXTAUTH_SECRET est absente → on répond juste un objet vide
   if (!process.env.NEXTAUTH_SECRET) {
-    return NextResponse.json({});
+    return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });
   }
 
-  // En production, on charge dynamiquement NextAuth et les options
+  // En production, on charge NextAuth dynamiquement
   const { default: NextAuth } = await import("next-auth");
   const { authOptions } = await import("@/lib/auth");
 
-  // On appelle NextAuth avec les bons paramètres
-  return NextAuth(authOptions)(req, ctx);
+  // On transmet la requête et le contexte (qui contient les params [...nextauth])
+  return NextAuth(authOptions)(req as any, ctx);
 }
