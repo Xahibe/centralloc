@@ -25,36 +25,35 @@ export async function POST(request: NextRequest) {
     const random = randomUUID().slice(0, 4).toUpperCase();
     const leadCode = `LEAD-${dateStr}-${random}`;
 
+    // Créer le lead avec clientEmail toujours une chaîne (vide si non fourni)
     const lead = await prisma.lead.create({
       data: {
         propertyId: data.propertyId,
         agencyId: data.agencyId,
         clientName: data.clientName,
-        clientEmail: data.clientEmail,
-        clientPhone: data.clientPhone,
-        desiredDates: data.desiredDates,
-        message: data.message,
+        clientEmail: data.clientEmail || "", // ← correction
+        clientPhone: data.clientPhone || "",
+        desiredDates: data.desiredDates || "",
+        message: data.message || "",
         leadCode,
         status: "SENT",
       },
     });
 
-    // Forcer l'envoi des emails
-    console.log("🔥 Appel de sendLeadEmails...");
+    // Envoi des emails (CentralLoc + client)
     const { sendLeadEmails } = await import("@/lib/emailService");
     await sendLeadEmails({
       leadCode,
       clientName: data.clientName,
       clientEmail: data.clientEmail || "",
-      clientPhone: data.clientPhone,
-      desiredDates: data.desiredDates,
-      message: data.message,
+      clientPhone: data.clientPhone || "",
+      desiredDates: data.desiredDates || "",
+      message: data.message || "",
       propertyTitle: property.title,
       propertyId: property.id,
       agencyName: agency.name,
       agencyEmail: agency.leadEmail,
     });
-    console.log("🔥 Fin appel sendLeadEmails");
 
     return NextResponse.json({ success: true, leadCode }, { status: 201 });
   } catch (error) {
