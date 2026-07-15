@@ -16,6 +16,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       {children}
       <Toaster
         position="bottom-right"
+        duration={5000}
         toastOptions={{
           style: {
             background: "#FF385C",

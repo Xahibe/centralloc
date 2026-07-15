@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     await sendLeadEmails({
       leadCode,
       clientName: data.clientName,
-      clientEmail: data.clientEmail,
+      clientEmail: data.clientEmail || "",
       clientPhone: data.clientPhone,
       desiredDates: data.desiredDates,
       message: data.message,

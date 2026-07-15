@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Logo } from "./Logo";
-import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 
 export function PublicHeader() {
@@ -14,19 +13,34 @@ export function PublicHeader() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Logo />
+
           <nav className="hidden md:flex items-center gap-4">
-            <Link href="/search" className="text-sm font-medium text-gray-700 hover:text-airbnb transition">
+            <Link
+              href="/search"
+              className="text-sm font-medium text-gray-700 hover:text-airbnb transition"
+            >
               Explorer
             </Link>
-            <Link href="/nearby" className="text-sm font-medium text-gray-700 hover:text-airbnb transition">
+            <Link
+              href="/nearby"
+              className="text-sm font-medium text-gray-700 hover:text-airbnb transition"
+            >
               Autour de moi
             </Link>
-            <Link href="/admin/login">
-              <Button variant="outline" size="sm">
-                Admin
-              </Button>
+            <Link
+              href="/favoris"
+              className="text-sm font-medium text-gray-700 hover:text-airbnb transition"
+            >
+              Favoris
+            </Link>
+            <Link
+              href="/about"
+              className="text-sm font-medium text-gray-700 hover:text-airbnb transition"
+            >
+              À propos
             </Link>
           </nav>
+
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="md:hidden p-2 rounded-full hover:bg-gray-100 transition"
@@ -36,17 +50,37 @@ export function PublicHeader() {
           </button>
         </div>
       </div>
+
       {isOpen && (
         <div className="md:hidden bg-white border-t border-gray-100">
           <div className="px-4 py-4 space-y-3">
-            <Link href="/search" className="block text-sm font-medium text-gray-700" onClick={() => setIsOpen(false)}>
+            <Link
+              href="/search"
+              className="block text-sm font-medium text-gray-700"
+              onClick={() => setIsOpen(false)}
+            >
               Explorer
             </Link>
-            <Link href="/nearby" className="block text-sm font-medium text-gray-700" onClick={() => setIsOpen(false)}>
+            <Link
+              href="/nearby"
+              className="block text-sm font-medium text-gray-700"
+              onClick={() => setIsOpen(false)}
+            >
               Autour de moi
             </Link>
-            <Link href="/admin/login" onClick={() => setIsOpen(false)}>
-              <Button variant="outline" className="w-full">Admin</Button>
+            <Link
+              href="/favoris"
+              className="block text-sm font-medium text-gray-700"
+              onClick={() => setIsOpen(false)}
+            >
+              Favoris
+            </Link>
+            <Link
+              href="/about"
+              className="block text-sm font-medium text-gray-700"
+              onClick={() => setIsOpen(false)}
+            >
+              À propos
             </Link>
           </div>
         </div>
