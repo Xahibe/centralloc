@@ -22,7 +22,6 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Auto-fermeture du message de succès après 5 secondes
   useEffect(() => {
     if (success) {
       const timer = setTimeout(() => setSuccess(false), 5000);
@@ -32,19 +31,15 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!email && !phone) {
       toast.error("Veuillez renseigner au moins un email ou un téléphone.");
       return;
     }
-
     setIsSubmitting(true);
-
     let desiredDates = "";
     if (checkIn || checkOut) {
       desiredDates = `${checkIn || "?"} → ${checkOut || "?"}`;
     }
-
     try {
       const payload = {
         propertyId,
@@ -55,19 +50,16 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
         desiredDates,
         message,
       };
-
       const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
       if (!response.ok) {
         const error = await response.json();
         throw new Error(error.message || "Erreur lors de l'envoi.");
       }
       setSuccess(true);
-      // Réinitialiser les champs
       setGuestName("");
       setEmail("");
       setPhone("");
@@ -86,7 +78,7 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
 
   if (success) {
     return (
-      <div className="bg-green-50 rounded-2xl p-6 text-center space-y-3 animate-in fade-in slide-in-from-top-4">
+      <div className="bg-green-50 rounded-2xl p-6 text-center space-y-3">
         <div className="mx-auto w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
           <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -107,89 +99,54 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Nom */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Nom complet *
-        </label>
-        <Input
-          value={guestName}
-          onChange={(e) => setGuestName(e.target.value)}
-          placeholder="Votre nom"
-          required
-        />
+        <label className="block text-sm font-medium text-gray-700 mb-1">Nom complet *</label>
+        <Input value={guestName} onChange={(e) => setGuestName(e.target.value)} placeholder="Votre nom" required />
       </div>
 
-      {/* Email (optionnel) */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
           Email <span className="text-gray-400">(optionnel)</span>
         </label>
-        <Input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="votre@email.com"
-        />
+        <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="votre@email.com" />
       </div>
 
-      {/* Téléphone avec indicatif */}
+      {/* Téléphone avec indicatif séparé et pleine largeur */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
           Téléphone <span className="text-gray-400">(optionnel)</span>
         </label>
+        <select
+          value={selectedCode}
+          onChange={(e) => setSelectedCode(e.target.value)}
+          className="w-full h-10 rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-700 mb-2 outline-none focus:border-airbnb focus:ring-1 focus:ring-airbnb/20"
+        >
+          {countryCodes.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.country} ({c.code})
+            </option>
+          ))}
+        </select>
+        <Input
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="Numéro de téléphone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Période de séjour souhaitée</label>
         <div className="flex gap-2">
-          <select
-            value={selectedCode}
-            onChange={(e) => setSelectedCode(e.target.value)}
-            className="h-10 rounded-full border border-gray-300 bg-white px-3 text-sm text-gray-700 outline-none focus:border-airbnb focus:ring-1 focus:ring-airbnb/20"
-          >
-            {countryCodes.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.country} ({c.code})
-              </option>
-            ))}
-          </select>
-          <div className="flex-1">
-            <Input
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="Numéro de téléphone"
-            />
-          </div>
+          <div className="flex-1"><Input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} placeholder="Arrivée" /></div>
+          <div className="flex-1"><Input type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} placeholder="Départ" /></div>
         </div>
       </div>
 
-      {/* Période de séjour */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Période de séjour souhaitée
-        </label>
-        <div className="flex gap-2">
-          <div className="flex-1">
-            <Input
-              type="date"
-              value={checkIn}
-              onChange={(e) => setCheckIn(e.target.value)}
-              placeholder="Arrivée"
-            />
-          </div>
-          <div className="flex-1">
-            <Input
-              type="date"
-              value={checkOut}
-              onChange={(e) => setCheckOut(e.target.value)}
-              placeholder="Départ"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Message */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Message (optionnel)
-        </label>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Message (optionnel)</label>
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}
