@@ -2,12 +2,12 @@ import nodemailer from "nodemailer";
 
 // Création du transporteur UNE seule fois
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || "smtp.gmail.com",
-  port: Number(process.env.SMTP_PORT) || 587,
+  host: "smtp.ethereal.email",
+  port: 587,
   secure: false,
   auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASSWORD,
+    user: "elva.mohr@ethereal.email",
+    pass: "48Ct7N72cRsH77BnF4",
   },
 });
 
