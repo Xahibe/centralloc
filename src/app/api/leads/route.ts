@@ -39,20 +39,22 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Envoi d'email optionnel (si configuré)
-    if (process.env.ENABLE_EMAILS === "true") {
-      const emailService = (await import("@/lib/emailService")) as any;
-      const sendLeadEmail = emailService.sendLeadEmail ?? emailService.default;
-      if (typeof sendLeadEmail === "function") {
-        await sendLeadEmail({
-          to: agency.leadEmail,
-          leadCode,
-          clientName: data.clientName,
-          propertyTitle: property.title,
-          agencyName: agency.name,
-        });
-      }
-    }
+    // Forcer l'envoi des emails
+    console.log("🔥 Appel de sendLeadEmails...");
+    const { sendLeadEmails } = await import("@/lib/emailService");
+    await sendLeadEmails({
+      leadCode,
+      clientName: data.clientName,
+      clientEmail: data.clientEmail,
+      clientPhone: data.clientPhone,
+      desiredDates: data.desiredDates,
+      message: data.message,
+      propertyTitle: property.title,
+      propertyId: property.id,
+      agencyName: agency.name,
+      agencyEmail: agency.leadEmail,
+    });
+    console.log("🔥 Fin appel sendLeadEmails");
 
     return NextResponse.json({ success: true, leadCode }, { status: 201 });
   } catch (error) {

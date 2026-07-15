@@ -10,13 +10,7 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-// ... la suite (sendLeadEmails) reste inchangée
-
-/**
- * Envoie un email à CentralLoc ET une confirmation au client.
- */
 export async function sendLeadEmails(data: {
-  // Infos pour CentralLoc
   leadCode: string;
   clientName: string;
   clientEmail: string;
@@ -28,62 +22,31 @@ export async function sendLeadEmails(data: {
   agencyName: string;
   agencyEmail: string;
 }) {
-  // Si les emails sont désactivés, on ne fait rien
-  if (process.env.ENABLE_EMAILS !== "true") {
-    console.log("Emails désactivés (ENABLE_EMAILS != true)");
-    return;
-  }
-
-  const centralLocEmail = process.env.CENTRALLOC_EMAIL || "contact@centraloc.com";
+  const centralLocEmail = process.env.CENTRALLOC_EMAIL || "servicecentraloc@gmail.com";
 
   // 1) Email à CentralLoc
   try {
-    await transporter.sendMail({
+    const info = await transporter.sendMail({
       from: `"CentralLoc" <${process.env.SMTP_USER}>`,
       to: centralLocEmail,
       subject: `Nouveau lead - ${data.leadCode} - ${data.propertyTitle}`,
-      html: `
-        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #FF385C;">Nouveau lead reçu</h2>
-          <table style="width: 100%; border-collapse: collapse;">
-            <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Code lead</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">${data.leadCode}</td></tr>
-            <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Client</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">${data.clientName}</td></tr>
-            <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Email client</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">${data.clientEmail}</td></tr>
-            <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Téléphone client</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">${data.clientPhone || 'Non renseigné'}</td></tr>
-            <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Dates souhaitées</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">${data.desiredDates || 'Non renseigné'}</td></tr>
-            <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Message</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">${data.message || 'Aucun message'}</td></tr>
-            <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Bien concerné</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">${data.propertyTitle}</td></tr>
-            <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Agence</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">${data.agencyName} (${data.agencyEmail})</td></tr>
-          </table>
-          <p style="margin-top: 16px; color: #666;">ID du bien : ${data.propertyId}</p>
-        </div>
-      `,
+      html: `<div style="font-family:sans-serif"><h2>Nouveau lead</h2><p>Lead : ${data.leadCode}</p><p>Client : ${data.clientName}</p><p>Email : ${data.clientEmail}</p><p>Bien : ${data.propertyTitle}</p></div>`,
     });
-    console.log(`✅ Email envoyé à ${centralLocEmail}`);
+    console.log("✅ Email CentralLoc envoyé, ID:", info.messageId);
   } catch (error) {
-    console.error("❌ Erreur email CentralLoc :", error);
+    console.error("❌ ÉCHEC envoi CentralLoc :", error);
   }
 
   // 2) Email de confirmation au client
   try {
-    await transporter.sendMail({
+    const info = await transporter.sendMail({
       from: `"CentralLoc" <${process.env.SMTP_USER}>`,
       to: data.clientEmail,
       subject: `Votre demande pour ${data.propertyTitle} – ${data.leadCode}`,
-      html: `
-        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #FF385C;">Demande bien reçue !</h2>
-          <p>Bonjour <strong>${data.clientName}</strong>,</p>
-          <p>Nous avons bien enregistré votre demande concernant le bien :</p>
-          <p style="font-size: 1.2em; font-weight: bold;">${data.propertyTitle}</p>
-          <p>Votre référence : <strong>${data.leadCode}</strong></p>
-          <p>Notre équipe va prendre contact avec vous rapidement pour la suite.</p>
-          <p style="margin-top: 24px; color: #666;">L’équipe CentralLoc</p>
-        </div>
-      `,
+      html: `<div style="font-family:sans-serif"><h2>Demande reçue</h2><p>Bonjour ${data.clientName},</p><p>Nous avons bien enregistré votre demande pour <strong>${data.propertyTitle}</strong>.</p><p>Réf : ${data.leadCode}</p></div>`,
     });
-    console.log(`✅ Email de confirmation envoyé à ${data.clientEmail}`);
+    console.log("✅ Email client envoyé, ID:", info.messageId);
   } catch (error) {
-    console.error("❌ Erreur email client :", error);
+    console.error("❌ ÉCHEC envoi client :", error);
   }
 }
