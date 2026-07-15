@@ -39,22 +39,20 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Envoi d'email à CentralLoc uniquement (si activé)
-    if (process.env.ENABLE_EMAILS === "true") {
-      const { sendLeadNotificationToCentralLoc } = await import("@/lib/emailService");
-      await sendLeadNotificationToCentralLoc({
-        leadCode,
-        clientName: data.clientName,
-        clientEmail: data.clientEmail,
-        clientPhone: data.clientPhone,
-        desiredDates: data.desiredDates,
-        message: data.message,
-        propertyTitle: property.title,
-        propertyId: property.id,
-        agencyName: agency.name,
-        agencyEmail: agency.leadEmail,
-      });
-    }
+    // Envoi des emails (CentralLoc + client)
+    const { sendLeadEmails } = await import("@/lib/emailService");
+    await sendLeadEmails({
+      leadCode,
+      clientName: data.clientName,
+      clientEmail: data.clientEmail,
+      clientPhone: data.clientPhone,
+      desiredDates: data.desiredDates,
+      message: data.message,
+      propertyTitle: property.title,
+      propertyId: property.id,
+      agencyName: agency.name,
+      agencyEmail: agency.leadEmail,
+    });
 
     return NextResponse.json({ success: true, leadCode }, { status: 201 });
   } catch (error) {
