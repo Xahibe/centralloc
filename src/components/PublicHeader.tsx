@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 
 const links = [
   { href: "/search", label: "Explorer" },
-  { href: "/nearby", label: "Autour de moi" },
+  { href: "/nearby", label: "Autour d’un lieu" },
   { href: "/favoris", label: "Favoris" },
   { href: "/about", label: "À propos" },
 ];

@@ -12,6 +12,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { formatPrice } from "@/lib/utils";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { StateMessage } from "@/components/StateMessage";
+import { EntryCost, SanitaryLog, WhatsAppButton } from "@/components/PropertyExtras";
 import { PROPERTY_TYPES, AMENITY_LABELS } from "@/lib/propertyLabels";
 import Link from "next/link";
 import { Wifi, Wind, Car, ChefHat, Check, ChevronLeft, MapPin, WifiOff } from "lucide-react";
@@ -132,12 +133,7 @@ export default async function PropertyDetailPage({ params }: Props) {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <SanitaryBadge
-                score={displayScore}
-                comment={property.sanitaryComment}
-                date={property.sanitaryControlDate}
-                showDetails
-              />
+              <SanitaryBadge score={displayScore} />
               <span className="text-sm text-gray-500">
                 par {property.agency.name}
               </span>
@@ -189,6 +185,10 @@ export default async function PropertyDetailPage({ params }: Props) {
                 </ul>
               </div>
             )}
+
+            <SanitaryLog score={displayScore} comment={property.sanitaryComment} date={property.sanitaryControlDate} />
+
+            <EntryCost rent={property.pricePerMonth} deposit={property.depositMonths} advance={property.advanceMonths} fee={property.agencyFee} />
 
             {/* Calendrier + disponibilité */}
             <div>
@@ -257,6 +257,7 @@ export default async function PropertyDetailPage({ params }: Props) {
                     </p>
                   )}
                 </div>
+                <WhatsAppButton phone={property.agency.phone} title={property.title} url={`${baseUrl}/property/${property.id}`} />
                 <ContactForm
                   propertyId={property.id}
                   agencyId={property.agencyId}

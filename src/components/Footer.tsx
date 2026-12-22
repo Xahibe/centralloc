@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { Mail, MapPin } from "lucide-react";
+import { EcoToggle } from "./Eco";
+import { PROPERTY_TYPES } from "@/lib/propertyLabels";
 
 function LiveCounter() {
   const [count, setCount] = useState<number | null>(null);
@@ -27,11 +29,42 @@ function LiveCounter() {
 
 export function Footer() {
   const pathname = usePathname();
+  const [towns, setTowns] = useState<string[]>([]);
+  useEffect(() => {
+    fetch("/api/locations?top=1")
+      .then((r) => r.json())
+      .then((d) => Array.isArray(d) && setTowns(d))
+      .catch(() => {});
+  }, []);
   if (pathname.startsWith("/admin")) return null;
 
   return (
     <footer className="bg-surface border-t border-zinc-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="mb-10 flex flex-col gap-4 rounded-3xl bg-[#2A1208] p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-lg font-bold">Vous avez un bien à louer ?</p>
+            <p className="text-sm text-orange-50/80">Agences et hôtels, présentez vos biens sur CentralLoc.</p>
+          </div>
+          <a href="mailto:contact@centraloc.com?subject=Proposer%20un%20bien%20sur%20CentralLoc" className="flex-shrink-0 rounded-full bg-brand px-6 py-3 text-center text-sm font-semibold hover:bg-brand-dark">Proposer un bien</a>
+        </div>
+
+        {towns.length > 0 && (
+          <nav aria-label="Localités" className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            <span className="font-semibold text-ink">Localités</span>
+            {towns.map((t) => (
+              <Link key={t} href={`/search?location=${encodeURIComponent(t)}`} className="py-1 text-muted hover:text-brand">{t}</Link>
+            ))}
+          </nav>
+        )}
+
+        <nav aria-label="Types de biens" className="mb-8 flex flex-wrap items-center gap-2 text-sm">
+          {Object.entries(PROPERTY_TYPES).map(([value, label]) => (
+            <Link key={value} href={`/search?type=${value}`} className="rounded-full border border-gray-300 bg-white px-4 py-2 text-ink hover:border-brand">{label}</Link>
+          ))}
+          <EcoToggle />
+        </nav>
+
         {/* Rangée principale */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Logo + description + compteur live */}
@@ -69,7 +102,7 @@ export function Footer() {
                   href="/nearby"
                   className="hover:text-brand transition-colors"
                 >
-                  Autour de moi
+                  Autour d’un lieu
                 </Link>
               </li>
               <li>

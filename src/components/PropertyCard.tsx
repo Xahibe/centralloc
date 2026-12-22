@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { SmartImage } from "./Eco";
 import { SanitaryBadge } from "./SanitaryBadge";
 import { MapPin, Sparkles } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
@@ -45,7 +45,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
       </div>
 
       <div className="aspect-[4/3] relative">
-        <Image
+        <SmartImage
           src={mainPhoto}
           alt={property.title}
           fill

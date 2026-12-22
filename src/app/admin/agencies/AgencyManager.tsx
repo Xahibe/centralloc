@@ -137,7 +137,7 @@ export function AgencyManager({ initialAgencies }: AgencyManagerProps) {
             <Input name="name" placeholder="Nom" defaultValue={editing?.name} required />
             <Input name="contactEmail" type="email" placeholder="Email de contact" defaultValue={editing?.contactEmail} required />
             <Input name="leadEmail" type="email" placeholder="Email de réception des leads" defaultValue={editing?.leadEmail} required />
-            <Input name="phone" placeholder="Téléphone" defaultValue={editing?.phone || ""} />
+            <Input name="phone" placeholder="WhatsApp avec indicatif, ex : +229…" defaultValue={editing?.phone || ""} />
             <Input name="logoUrl" placeholder="URL du logo" defaultValue={editing?.logoUrl || ""} />
             <Input name="commissionRate" type="number" step="0.1" placeholder="Taux de commission (%)" defaultValue={editing?.commissionRate || 10} />
             <label className="flex items-center gap-2">
