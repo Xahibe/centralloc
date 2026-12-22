@@ -14,7 +14,7 @@ export default function ErrorPage({
         <p className="text-gray-600">{error.message}</p>
         <button
           onClick={reset}
-          className="px-6 py-3 bg-[#FF385C] text-white rounded-full font-semibold hover:bg-[#D90B5E] transition"
+          className="px-6 py-3 bg-[#C2410C] text-white rounded-full font-semibold hover:bg-[#9A3412] transition"
         >
           Réessayer
         </button>

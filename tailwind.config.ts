@@ -5,12 +5,16 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        airbnb: "#FF385C",
-        "airbnb-dark": "#D90B5E",
+        brand: "#C2410C",
+        "brand-dark": "#9A3412",
+        ink: "#18181B",
+        muted: "#52525B",
+        surface: "#F4F4F5",
+        success: "#15803D",
       },
       fontFamily: {
-        sans: ["Nunito", "Inter", "sans-serif"],
-        display: ["Nunito", "Inter", "sans-serif"],
+        sans: ["var(--font-jakarta)", "system-ui", "sans-serif"],
+        display: ["var(--font-jakarta)", "system-ui", "sans-serif"],
       },
       borderRadius: {
         "2xl": "16px",

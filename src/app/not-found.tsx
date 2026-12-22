@@ -8,7 +8,7 @@ export default function NotFound() {
         <p className="text-xl text-gray-600">Page introuvable</p>
         <Link
           href="/"
-          className="inline-block px-6 py-3 bg-[#FF385C] text-white rounded-full font-semibold hover:bg-[#D90B5E] transition"
+          className="inline-block px-6 py-3 bg-[#C2410C] text-white rounded-full font-semibold hover:bg-[#9A3412] transition"
         >
           Retour à l'accueil
         </Link>

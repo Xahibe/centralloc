@@ -17,25 +17,25 @@ export function PublicHeader() {
           <nav className="hidden md:flex items-center gap-4">
             <Link
               href="/search"
-              className="text-sm font-medium text-gray-700 hover:text-airbnb transition"
+              className="text-sm font-medium text-gray-700 hover:text-brand transition"
             >
               Explorer
             </Link>
             <Link
               href="/nearby"
-              className="text-sm font-medium text-gray-700 hover:text-airbnb transition"
+              className="text-sm font-medium text-gray-700 hover:text-brand transition"
             >
               Autour de moi
             </Link>
             <Link
               href="/favoris"
-              className="text-sm font-medium text-gray-700 hover:text-airbnb transition"
+              className="text-sm font-medium text-gray-700 hover:text-brand transition"
             >
               Favoris
             </Link>
             <Link
               href="/about"
-              className="text-sm font-medium text-gray-700 hover:text-airbnb transition"
+              className="text-sm font-medium text-gray-700 hover:text-brand transition"
             >
               À propos
             </Link>

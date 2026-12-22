@@ -61,7 +61,7 @@ export function ImageGallery({ images }: ImageGalleryProps) {
               key={idx}
               onClick={() => setCurrent(idx)}
               className={`relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition ${
-                idx === current ? "border-airbnb" : "border-transparent"
+                idx === current ? "border-brand" : "border-transparent"
               }`}
             >
               <Image

@@ -32,7 +32,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
     >
       {/* Badge Nouveau */}
       {isNew && (
-        <div className="absolute top-3 left-3 z-10 flex items-center gap-1 bg-airbnb text-white text-xs font-semibold px-2.5 py-1 rounded-full shadow-md">
+        <div className="absolute top-3 left-3 z-10 flex items-center gap-1 bg-brand text-white text-xs font-semibold px-2.5 py-1 rounded-full shadow-md">
           <Sparkles className="w-3.5 h-3.5" />
           Nouveau
         </div>

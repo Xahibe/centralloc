@@ -76,7 +76,7 @@ export default function NearbyPage() {
                   if (coords) fetchNearby(coords.lat, coords.lng, r);
                 }}
                 className={`px-3 py-1 rounded-full border ${
-                  radius === r ? "bg-airbnb text-white border-airbnb" : "bg-white border-gray-300"
+                  radius === r ? "bg-brand text-white border-brand" : "bg-white border-gray-300"
                 }`}
               >
                 {r >= 1000 ? `${r / 1000} km` : `${r} m`}

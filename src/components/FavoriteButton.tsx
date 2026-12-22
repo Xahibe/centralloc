@@ -32,7 +32,7 @@ export function FavoriteButton({ propertyId }: { propertyId: string }) {
     >
       <Heart
         className={`w-5 h-5 ${
-          fav ? "fill-airbnb text-airbnb" : "text-gray-400"
+          fav ? "fill-brand text-brand" : "text-gray-400"
         }`}
       />
     </button>

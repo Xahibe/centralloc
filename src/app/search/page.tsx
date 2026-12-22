@@ -61,7 +61,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
               <div className="flex justify-center gap-2 mt-8 flex-wrap">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                   <a key={p} href={`/search?${new URLSearchParams({ ...searchParams as any, page: p.toString() }).toString()}`}
-                    className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium ${p === page ? "bg-airbnb text-white" : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"}`}>{p}</a>
+                    className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium ${p === page ? "bg-brand text-white" : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"}`}>{p}</a>
                 ))}
               </div>
             )}

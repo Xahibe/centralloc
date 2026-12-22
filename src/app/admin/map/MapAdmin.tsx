@@ -70,7 +70,7 @@ export function MapAdmin({ properties }: MapAdminProps) {
               <a
                 href={`/property/${p.id}`}
                 target="_blank"
-                className="text-airbnb underline"
+                className="text-brand underline"
                 rel="noreferrer"
               >
                 Voir la fiche

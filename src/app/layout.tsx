@@ -1,15 +1,15 @@
  import type { Metadata } from "next";
-import { Nunito } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 // @ts-ignore
 import "./globals.css";
 import { Providers } from "./providers";
 import { Footer } from "@/components/Footer";
 import { ConditionalHeader } from "@/components/ConditionalHeader";
 
-const nunito = Nunito({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-nunito",
+  variable: "--font-jakarta",
 });
 
 export const metadata: Metadata = {
@@ -46,11 +46,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className={nunito.variable}>
-      <body className="min-h-screen bg-white font-sans text-gray-900 antialiased flex flex-col">
+    <html lang="fr" className={jakarta.variable}>
+      <body className="min-h-screen bg-white font-sans text-ink antialiased flex flex-col">
         <Providers>
           <ConditionalHeader />
-          <main className="flex-1">{children}</main>
+          <div className="flex-1">{children}</div>
           <Footer />
         </Providers>
       </body>

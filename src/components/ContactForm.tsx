@@ -119,7 +119,7 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
         <select
           value={selectedCode}
           onChange={(e) => setSelectedCode(e.target.value)}
-          className="w-full h-10 rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-700 mb-2 outline-none focus:border-airbnb focus:ring-1 focus:ring-airbnb/20"
+          className="w-full h-10 rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-700 mb-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/20"
         >
           {countryCodes.map((c) => (
             <option key={c.code} value={c.code}>
@@ -151,7 +151,7 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={3}
-          className="w-full rounded-2xl border border-gray-300 px-4 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:border-airbnb focus:ring-1 focus:ring-airbnb/20 outline-none resize-none"
+          className="w-full rounded-2xl border border-gray-300 px-4 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:border-brand focus:ring-1 focus:ring-brand/20 outline-none resize-none"
           placeholder="Votre message..."
         />
       </div>

@@ -34,20 +34,20 @@ function Calendar({
         head_cell:
           "text-gray-500 rounded-full w-9 font-normal text-[0.8rem]",
         row: "flex w-full mt-2",
-        cell: "h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-full [&:has([aria-selected].day-outside)]:bg-airbnb/10 [&:has([aria-selected])]:bg-airbnb/10 first:[&:has([aria-selected])]:rounded-l-full last:[&:has([aria-selected])]:rounded-r-full focus-within:relative focus-within:z-20",
+        cell: "h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-full [&:has([aria-selected].day-outside)]:bg-brand/10 [&:has([aria-selected])]:bg-brand/10 first:[&:has([aria-selected])]:rounded-l-full last:[&:has([aria-selected])]:rounded-r-full focus-within:relative focus-within:z-20",
         day: cn(
           buttonVariants({ variant: "ghost" }),
           "h-9 w-9 p-0 font-normal aria-selected:opacity-100"
         ),
         day_range_end: "day-range-end",
         day_selected:
-          "bg-airbnb text-white hover:bg-airbnb hover:text-white focus:bg-airbnb focus:text-white",
+          "bg-brand text-white hover:bg-brand hover:text-white focus:bg-brand focus:text-white",
         day_today: "bg-gray-100 text-gray-900",
         day_outside:
-          "day-outside text-gray-400 opacity-50 aria-selected:bg-airbnb/10 aria-selected:text-gray-400 aria-selected:opacity-30",
+          "day-outside text-gray-400 opacity-50 aria-selected:bg-brand/10 aria-selected:text-gray-400 aria-selected:opacity-30",
         day_disabled: "text-gray-400 opacity-50",
         day_range_middle:
-          "aria-selected:bg-airbnb/10 aria-selected:text-airbnb",
+          "aria-selected:bg-brand/10 aria-selected:text-brand",
         day_hidden: "invisible",
         ...classNames,
       }}

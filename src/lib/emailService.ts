@@ -35,7 +35,7 @@ export async function sendLeadEmails(data: {
       subject: `Nouveau lead - ${data.leadCode} - ${data.propertyTitle}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #FF385C;">Nouveau lead reçu</h2>
+          <h2 style="color: #C2410C;">Nouveau lead reçu</h2>
           <table style="width: 100%; border-collapse: collapse;">
             <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Code lead</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">${data.leadCode}</td></tr>
             <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Client</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">${data.clientName}</td></tr>
@@ -63,7 +63,7 @@ export async function sendLeadEmails(data: {
       subject: `Votre demande pour ${data.propertyTitle} – ${data.leadCode}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #FF385C;">Demande bien reçue !</h2>
+          <h2 style="color: #C2410C;">Demande bien reçue !</h2>
           <p>Bonjour <strong>${data.clientName}</strong>,</p>
           <p>Nous avons bien enregistré votre demande concernant le bien :</p>
           <p style="font-size: 1.2em; font-weight: bold;">${data.propertyTitle}</p>

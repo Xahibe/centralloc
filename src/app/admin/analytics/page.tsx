@@ -84,7 +84,7 @@ export default async function AnalyticsPage() {
             {leadsPerMonth.map((m) => (
               <div key={m.month} className="flex-1 flex flex-col items-center gap-1">
                 <div
-                  className="w-full bg-airbnb rounded-t-md"
+                  className="w-full bg-brand rounded-t-md"
                   style={{
                     height: `${maxCount > 0 ? (Number(m.count) / maxCount) * 100 : 0}%`,
                   }}

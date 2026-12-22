@@ -123,7 +123,7 @@ export function SearchBar() {
         <Button
           type="submit"
           size="icon"
-          className="rounded-full bg-airbnb hover:bg-airbnb-dark"
+          className="rounded-full bg-brand hover:bg-brand-dark"
         >
           <Search className="w-4 h-4" />
         </Button>
