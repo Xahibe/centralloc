@@ -30,8 +30,10 @@ export function SearchFilters() {
       const value = (formData.get(name) as string)?.trim();
       if (value) params.set(name, value);
     }
-    const sort = searchParams.get("sort");
-    if (sort) params.set("sort", sort);
+    for (const name of ["sort", "view"]) {
+      const value = searchParams.get(name);
+      if (value) params.set(name, value);
+    }
     setOpen(false);
     router.push(`/search?${params.toString()}`);
   };

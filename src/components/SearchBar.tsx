@@ -69,7 +69,7 @@ export function SearchBar() {
       onSubmit={handleSearch}
       className="relative flex items-center bg-white rounded-full border border-gray-200 shadow-md hover:shadow-lg transition-shadow"
     >
-      <div className="flex items-center flex-1 px-5 py-3 relative">
+      <div className="flex min-w-0 items-center flex-1 px-5 py-3 relative">
         <MapPin className="w-5 h-5 text-gray-400 mr-2" />
         <input
           ref={inputRef}
@@ -80,7 +80,7 @@ export function SearchBar() {
           onFocus={() => {
             if (suggestions.length > 0) setShowSuggestions(true);
           }}
-          className="flex-1 bg-transparent outline-none text-sm text-gray-700 placeholder:text-gray-400"
+          className="min-w-0 flex-1 bg-transparent outline-none text-sm text-gray-700 placeholder:text-gray-400"
           autoComplete="off"
         />
         {showSuggestions && suggestions.length > 0 && (

@@ -3,6 +3,8 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 // @ts-ignore
 import "./globals.css";
 import { Providers } from "./providers";
+import { cookies } from "next/headers";
+import { EcoProvider } from "@/components/Eco";
 import { Footer } from "@/components/Footer";
 import { ConditionalHeader } from "@/components/ConditionalHeader";
 
@@ -49,9 +51,11 @@ export default function RootLayout({
     <html lang="fr" className={jakarta.variable}>
       <body className="min-h-screen bg-white font-sans text-ink antialiased flex flex-col">
         <Providers>
-          <ConditionalHeader />
-          <div className="flex-1">{children}</div>
-          <Footer />
+          <EcoProvider eco={cookies().get("eco")?.value === "1"}>
+            <ConditionalHeader />
+            <div className="flex-1">{children}</div>
+            <Footer />
+          </EcoProvider>
         </Providers>
       </body>
     </html>

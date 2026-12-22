@@ -2,6 +2,9 @@ import { PropertyCard } from "@/components/PropertyCard";
 import { SearchFilters } from "@/components/SearchFilters";
 import { PropertyCardSkeleton } from "@/components/LoadingSkeleton";
 import { SortSelect } from "@/components/SortSelect";
+import { FilterChips } from "@/components/FilterChips";
+import { ResultsMap } from "@/components/ResultsMap";
+import { formatPrice } from "@/lib/utils";
 import { StateMessage } from "@/components/StateMessage";
 import { SearchX, WifiOff } from "lucide-react";
 import Link from "next/link";
@@ -14,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 interface SearchParams {
   q?: string; location?: string; type?: string;
-  minPrice?: string; maxPrice?: string; sanitaryScore?: string; page?: string; sort?: string;
+  minPrice?: string; maxPrice?: string; sanitaryScore?: string; page?: string; sort?: string; view?: string;
 }
 
 async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
@@ -24,7 +27,8 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
     : searchParams.sort === "price_desc" ? { pricePerMonth: "desc" }
     : searchParams.sort === "score" ? { sanitaryScore: "desc" }
     : { createdAt: "desc" };
-  const limit = 9;
+  const mapView = searchParams.view === "map";
+  const limit = mapView ? 60 : 9;
   const where: any = { published: true, agency: { active: true } };
 
   if (searchParams.q) {
@@ -56,6 +60,17 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
       prisma.property.count({ where }),
     ]);
     const totalPages = Math.ceil(total / limit);
+    const points = properties
+      .filter((p: any) => p.latitude != null && p.longitude != null)
+      .map((p: any) => ({ id: p.id, title: p.title, latitude: p.latitude, longitude: p.longitude, price: formatPrice(p.pricePerMonth) }));
+    const viewHref = (view?: string) => {
+      const params = new URLSearchParams(searchParams as any);
+      params.delete("page");
+      if (view) params.set("view", view);
+      else params.delete("view");
+      return `/search?${params.toString()}`;
+    };
+    const tab = (on: boolean) => `rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-ink text-white" : "text-ink"}`;
     return (
       <>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -63,16 +78,30 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
             <strong className="text-ink">{total}</strong> bien{total > 1 ? "s" : ""} trouvé{total > 1 ? "s" : ""}
             {searchParams.q && ` pour « ${searchParams.q} »`}
           </p>
-          <SortSelect />
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex rounded-full border border-gray-300 bg-white p-1">
+              <Link href={viewHref()} className={tab(!mapView)} aria-current={!mapView ? "true" : undefined}>Liste</Link>
+              <Link href={viewHref("map")} className={tab(mapView)} aria-current={mapView ? "true" : undefined}>Carte</Link>
+            </div>
+            <SortSelect />
+          </div>
         </div>
         {properties.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
-              {properties.map((property: any) => (
-                <PropertyCard key={property.id} property={property} />
-              ))}
+            {mapView && (
+              <p className="mb-3 text-sm text-muted">
+                {points.length === 0 ? "Aucun de ces biens n’est encore placé sur la carte." : `${points.length} bien${points.length > 1 ? "s" : ""} sur la carte${total > limit ? ` (les ${limit} premiers résultats)` : ""}.`}
+              </p>
+            )}
+            <div className={mapView ? "grid gap-4 xl:grid-cols-2" : ""}>
+              {mapView && points.length > 0 && <div className="xl:sticky xl:top-24 xl:order-2 xl:self-start"><ResultsMap points={points} /></div>}
+              <div className={`grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 ${mapView ? "xl:grid-cols-1" : "xl:grid-cols-3"}`}>
+                {properties.map((property: any) => (
+                  <PropertyCard key={property.id} property={property} />
+                ))}
+              </div>
             </div>
-            {totalPages > 1 && (
+            {totalPages > 1 && !mapView && (
               <nav aria-label="Pages" className="flex justify-center gap-2 mt-8 flex-wrap">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
                   <Link key={p} href={`/search?${new URLSearchParams({ ...(searchParams as any), page: String(p) }).toString()}`}
@@ -103,7 +132,8 @@ export default function SearchPage({ searchParams }: { searchParams: SearchParam
   return (
     <main className="min-h-screen bg-gray-50/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-4 sm:mb-6">Explorer les biens</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-4">Explorer les biens</h1>
+        <FilterChips params={searchParams as any} />
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
           <aside className="w-full lg:w-72 flex-shrink-0"><div className="lg:sticky lg:top-24"><Suspense><SearchFilters /></Suspense></div></aside>
           <div className="flex-1 min-w-0">

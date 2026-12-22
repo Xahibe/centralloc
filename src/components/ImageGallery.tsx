@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
+import { SmartImage } from "./Eco";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface ImageGalleryProps {
@@ -36,7 +36,7 @@ export function ImageGallery({ images }: ImageGalleryProps) {
           touchX.current = null;
         }}
       >
-        <Image
+        <SmartImage
           src={images[current].url}
           alt={images[current].alt}
           fill
@@ -77,7 +77,7 @@ export function ImageGallery({ images }: ImageGalleryProps) {
                 idx === current ? "border-brand" : "border-transparent"
               }`}
             >
-              <Image
+              <SmartImage
                 src={img.url}
                 alt={img.alt}
                 fill

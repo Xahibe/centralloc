@@ -72,6 +72,9 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
       amenities: initialData?.amenities || [],
       pricePerNight: initialData?.pricePerNight || undefined,
       pricePerMonth: initialData?.pricePerMonth || 0,
+      depositMonths: initialData?.depositMonths ?? undefined,
+      advanceMonths: initialData?.advanceMonths ?? undefined,
+      agencyFee: initialData?.agencyFee ?? undefined,
       sanitaryScore: initialData?.sanitaryScore || 3,
       sanitaryComment: initialData?.sanitaryComment || "",
       sanitaryControlDate: initialData?.sanitaryControlDate
@@ -274,6 +277,18 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
             <div>
               <label className="block text-sm font-medium mb-1">Prix par mois (XOF)</label>
               <Input type="number" {...register("pricePerMonth", { setValueAs: toNumber })} placeholder="350000" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Caution (nombre de mois)</label>
+              <Input type="number" min={0} {...register("depositMonths", { setValueAs: toNumber })} />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Avance (nombre de mois)</label>
+              <Input type="number" min={0} {...register("advanceMonths", { setValueAs: toNumber })} />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Frais d'agence (XOF)</label>
+              <Input type="number" min={0} {...register("agencyFee", { setValueAs: toNumber })} />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Note sanitaire (1-5)</label>

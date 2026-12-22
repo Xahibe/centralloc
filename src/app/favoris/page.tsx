@@ -6,9 +6,11 @@ import { PropertyCard } from "@/components/PropertyCard";
 import { getFavorites } from "@/lib/favorites";
 import { PropertyCardSkeleton } from "@/components/LoadingSkeleton";
 import { StateMessage } from "@/components/StateMessage";
+import { Compare } from "@/components/Compare";
 
 export default function FavoritesPage() {
   const [properties, setProperties] = useState<any[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   const load = useCallback(async () => {
@@ -54,9 +56,32 @@ export default function FavoritesPage() {
             <button onClick={() => { setStatus("loading"); load(); }} className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white">Réessayer</button>
           </StateMessage>
         ) : properties.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {properties.map((p: any) => <PropertyCard key={p.id} property={p} />)}
-          </div>
+          <>
+            {properties.length > 1 && <p className="mb-4 text-sm text-ink">Cochez 2 ou 3 biens pour les comparer côte à côte.</p>}
+            {(() => {
+              const items = properties.filter((p) => selected.includes(p.id));
+              return items.length > 1 ? <Compare items={items} /> : null;
+            })()}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {properties.map((p: any) => (
+                <div key={p.id}>
+                  <PropertyCard property={p} />
+                  {properties.length > 1 && (
+                    <label className="mt-2 flex items-center gap-2 text-sm font-medium text-ink">
+                      <input
+                        type="checkbox"
+                        className="h-5 w-5 accent-[#C2410C]"
+                        checked={selected.includes(p.id)}
+                        disabled={!selected.includes(p.id) && properties.filter((x) => selected.includes(x.id)).length >= 3}
+                        onChange={(e) => setSelected((s) => (e.target.checked ? [...s, p.id] : s.filter((id) => id !== p.id)))}
+                      />
+                      Comparer
+                    </label>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
         ) : (
           <StateMessage icon={Heart} title="Aucun favori pour le moment" text="Touchez le cœur d’une annonce pour la retrouver ici.">
             <Link href="/search" className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white">Explorer les biens</Link>

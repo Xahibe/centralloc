@@ -5,9 +5,20 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q")?.trim() || "";
-  if (q.length < 2) return NextResponse.json([]);
+  const top = searchParams.get("top") === "1";
+  if (!top && q.length < 2) return NextResponse.json([]);
   try {
     const { prisma } = await import("@/lib/prisma");
+    if (top) {
+      const groups = await prisma.property.groupBy({
+        by: ["location"],
+        where: { published: true, agency: { active: true } },
+        _count: { _all: true },
+        orderBy: { _count: { location: "desc" } },
+        take: 6,
+      });
+      return NextResponse.json(groups.map((g) => g.location));
+    }
     const locations = await prisma.$queryRaw<{ location: string }[]>`
       SELECT DISTINCT location FROM "Property"
       WHERE published = true AND location ILIKE ${"%" + q + "%"}

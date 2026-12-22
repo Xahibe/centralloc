@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { PlaceSearch } from "@/components/PlaceSearch";
 import { PropertyCard } from "@/components/PropertyCard";
 import { PropertyCardSkeleton } from "@/components/LoadingSkeleton";
 import { MapPin, AlertCircle, SearchX, Navigation } from "lucide-react";
@@ -9,6 +11,16 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export default function NearbyPage() {
+  return (
+    <Suspense>
+      <Nearby />
+    </Suspense>
+  );
+}
+
+function Nearby() {
+  const place = useSearchParams().get("place");
+  const [placeLabel, setPlaceLabel] = useState("");
   const [properties, setProperties] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -31,12 +43,33 @@ export default function NearbyPage() {
     }
   };
 
+ useEffect(() => {
+    if (!place) return;
+    let cancelled = false;
+    setError("");
+    setLocating(true);
+    fetch(`/api/geocode?q=${encodeURIComponent(place)}`)
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(res.status === 404 ? "Ce lieu est introuvable. Ajoutez la ville, par exemple « marché Dantokpa, Cotonou »." : "La recherche de lieux est momentanément indisponible.");
+        if (cancelled) return;
+        setPlaceLabel(data.label);
+        setCoords({ lat: data.lat, lng: data.lng });
+        fetchNearby(data.lat, data.lng, radius);
+      })
+      .catch((e) => !cancelled && setError(e.message))
+      .finally(() => !cancelled && setLocating(false));
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [place]);
+
  const getLocation = () => {
   if (!navigator.geolocation) {
     setError("La géolocalisation n'est pas supportée.");
     return;
   }
   setError("");
+  setPlaceLabel("");
   setLocating(true);
   navigator.geolocation.getCurrentPosition(
     (pos) => {
@@ -68,8 +101,10 @@ export default function NearbyPage() {
   return (
     <main className="min-h-screen bg-gray-50/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-ink">Biens autour de vous</h1>
-        <p className="mt-1 mb-5 text-sm text-muted">Votre position sert uniquement à calculer les distances.</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-ink">Biens autour d’un lieu</h1>
+        <p className="mt-1 mb-5 text-sm text-muted">Partez d’un lieu de votre quotidien ou de votre position. Les distances sont à vol d’oiseau.</p>
+        <div className="mb-4 max-w-xl"><PlaceSearch /></div>
+        {placeLabel && <p className="mb-4 text-sm text-ink">Autour de : <strong>{placeLabel}</strong></p>}
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
           <Button onClick={getLocation} disabled={loading || locating} size="lg">
             <MapPin className="w-4 h-4 mr-2" />

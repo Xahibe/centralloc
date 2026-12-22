@@ -39,6 +39,9 @@ export async function POST(req: NextRequest) {
   const amenities = formData.getAll("amenities") as string[];
   const pricePerNight = formData.get("pricePerNight") ? parseFloat(formData.get("pricePerNight") as string) : null;
   const pricePerMonth = parseFloat(formData.get("pricePerMonth") as string);
+  const depositMonths = formData.get("depositMonths") ? parseInt(formData.get("depositMonths") as string) : null;
+  const advanceMonths = formData.get("advanceMonths") ? parseInt(formData.get("advanceMonths") as string) : null;
+  const agencyFee = formData.get("agencyFee") ? parseFloat(formData.get("agencyFee") as string) : null;
   const sanitaryScore = parseInt(formData.get("sanitaryScore") as string) || 3;
   const sanitaryComment = formData.get("sanitaryComment") as string | null;
   const sanitaryControlDate = formData.get("sanitaryControlDate") ? new Date(formData.get("sanitaryControlDate") as string) : null;
@@ -48,7 +51,7 @@ export async function POST(req: NextRequest) {
   const agencyId = formData.get("agencyId") as string;
 
   const property = await prisma.property.create({
-    data: { title, description, type: type as any, location, address, area, bedrooms, bathrooms, amenities, pricePerNight, pricePerMonth, sanitaryScore, sanitaryComment, sanitaryControlDate, published, latitude, longitude, agencyId },
+    data: { title, description, type: type as any, location, address, area, bedrooms, bathrooms, amenities, pricePerNight, pricePerMonth, depositMonths, advanceMonths, agencyFee, sanitaryScore, sanitaryComment, sanitaryControlDate, published, latitude, longitude, agencyId },
   });
 
   const photos = formData.getAll("photos") as File[];

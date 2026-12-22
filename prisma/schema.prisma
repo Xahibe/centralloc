@@ -65,6 +65,9 @@ model Property {
   pricePerNight       Float?
   pricePerMonth       Float
   currency            String             @default("XOF")
+  depositMonths       Int?
+  advanceMonths       Int?
+  agencyFee           Float?
   sanitaryScore       Int                @default(3)
   sanitaryComment     String?
   sanitaryControlDate DateTime?
