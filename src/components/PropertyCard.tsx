@@ -15,11 +15,12 @@ interface PropertyCardProps {
     createdAt?: string | Date;
     photos: { url: string }[];
     agency: { name: string };
+    distance?: number;
   };
 }
 
 export function PropertyCard({ property }: PropertyCardProps) {
-  const mainPhoto = property.photos[0]?.url || "/sample.jpg";
+  const mainPhoto = property.photos[0]?.url || "/no-photo.svg";
 
   const isNew =
     property.createdAt &&
@@ -28,7 +29,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
   return (
     <Link
       href={`/property/${property.id}`}
-      className="group block bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200 relative"
+      className="group block bg-white rounded-2xl overflow-hidden border border-zinc-200 hover:shadow-md transition-shadow duration-200 relative"
     >
       {/* Badge Nouveau */}
       {isNew && (
@@ -48,6 +49,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
           src={mainPhoto}
           alt={property.title}
           fill
+          unoptimized={mainPhoto.endsWith(".svg")}
           className="object-cover group-hover:scale-105 transition-transform duration-300"
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />
@@ -60,12 +62,17 @@ export function PropertyCard({ property }: PropertyCardProps) {
         <div className="flex items-center gap-1 text-gray-500 text-xs sm:text-sm">
           <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
           <span className="truncate">{property.location}</span>
+          {property.distance != null && (
+            <span className="ml-auto flex-shrink-0 font-medium text-brand">
+              {property.distance < 1000 ? `${property.distance} m` : `${(property.distance / 1000).toFixed(1).replace(".", ",")} km`}
+            </span>
+          )}
         </div>
-        <div className="flex items-center justify-between pt-2 border-t border-gray-100 gap-2">
-          <SanitaryBadge score={property.sanitaryScore} />
-          <div className="text-right min-w-0">
-            <p className="text-xs text-gray-500">à partir de</p>
-            <p className="font-semibold text-sm sm:text-base text-gray-900 truncate">
+        <div className="flex flex-wrap items-end justify-between pt-2 border-t border-gray-100 gap-x-2 gap-y-1">
+          <SanitaryBadge score={property.sanitaryScore} compact />
+          <div className="ml-auto text-right">
+            <p className="text-xs text-gray-500">loyer</p>
+            <p className="font-semibold text-sm sm:text-base text-gray-900 whitespace-nowrap">
               {formatPrice(property.pricePerMonth)}
               <span className="text-[10px] sm:text-xs text-gray-500 font-normal ml-0.5">
                 /mois

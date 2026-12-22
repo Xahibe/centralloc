@@ -1,127 +1,104 @@
-import { Building2, Home, Users, Receipt } from "lucide-react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { KpiCard, Panel, ColumnChart, BarList, Empty } from "@/components/admin/Charts";
+import { lastSixMonths, sixMonthsAgo } from "@/lib/adminStats";
 
 export const dynamic = "force-dynamic";
 
+const STATUS: Record<string, string> = { SENT: "En attente", RENTED: "Loué", LOST: "Perdu" };
+
+async function load() {
+  const { prisma } = await import("@/lib/prisma");
+  const now = new Date();
+  const firstOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  const [agencies, published, drafts, leadsThisMonth, unpaid, recentDates, byStatus, latest] = await Promise.all([
+    prisma.agency.count({ where: { active: true } }),
+    prisma.property.count({ where: { published: true } }),
+    prisma.property.count({ where: { published: false } }),
+    prisma.lead.count({ where: { createdAt: { gte: firstOfThisMonth } } }),
+    prisma.invoice.aggregate({ where: { status: "UNPAID" }, _sum: { totalAmount: true } }),
+    prisma.lead.findMany({ where: { createdAt: { gte: sixMonthsAgo() } }, select: { createdAt: true } }),
+    prisma.lead.groupBy({ by: ["status"], _count: { _all: true } }),
+    prisma.lead.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: { id: true, clientName: true, status: true, createdAt: true, property: { select: { title: true } } },
+    }),
+  ]);
+
+  return {
+    agencies,
+    published,
+    drafts,
+    leadsThisMonth,
+    unpaidTotal: unpaid._sum.totalAmount || 0,
+    months: lastSixMonths(recentDates.map((l) => l.createdAt)),
+    statuses: byStatus.map((s) => ({ label: STATUS[s.status] ?? s.status, value: s._count._all })),
+    latest,
+  };
+}
+
 export default async function AdminDashboard() {
-  let stats: any = null;
-  let agencyPerformance: any[] = [];
-
+  let data: Awaited<ReturnType<typeof load>>;
   try {
-    const { prisma } = await import("@/lib/prisma");
-
-    const now = new Date();
-    const firstOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-
-    const [agencies, properties, leadsThisMonth, unpaidInvoices, agencyStats] =
-      await Promise.all([
-        prisma.agency.count({ where: { active: true } }),
-        prisma.property.count({ where: { published: true } }),
-        prisma.lead.count({
-          where: { createdAt: { gte: firstOfThisMonth } },
-        }),
-        prisma.invoice.aggregate({
-          where: { status: "UNPAID" },
-          _sum: { totalAmount: true },
-        }),
-        prisma.agency.findMany({
-          where: { active: true },
-          select: {
-            name: true,
-            _count: { select: { leads: true } },
-            leads: {
-              where: { status: "RENTED" },
-              select: { id: true },
-            },
-          },
-        }),
-      ]);
-
-    stats = {
-      agencies,
-      properties,
-      leadsThisMonth,
-      unpaidTotal: unpaidInvoices._sum.totalAmount || 0,
-    };
-
-    agencyPerformance = agencyStats.map((a) => ({
-      name: a.name,
-      totalLeads: a._count.leads,
-      rentedLeads: a.leads.length,
-      conversionRate:
-        a._count.leads > 0
-          ? ((a.leads.length / a._count.leads) * 100).toFixed(1)
-          : "0",
-    }));
+    data = await load();
   } catch (error) {
     console.error("Erreur dashboard :", error);
     return (
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-8">Tableau de bord</h1>
-        <p className="text-red-500">Impossible de charger les données du tableau de bord.</p>
+        <PageHeader title="Tableau de bord" />
+        <p className="text-red-700">Impossible de charger les données. Réessayez dans quelques instants.</p>
       </div>
     );
   }
 
-  const cards = [
-    { label: "Agences actives", value: stats.agencies, icon: Building2, color: "text-blue-600", bg: "bg-blue-50" },
-    { label: "Biens publiés", value: stats.properties, icon: Home, color: "text-green-600", bg: "bg-green-50" },
-    { label: "Leads ce mois", value: stats.leadsThisMonth, icon: Users, color: "text-purple-600", bg: "bg-purple-50" },
-    { label: "Factures impayées", value: formatPrice(stats.unpaidTotal), icon: Receipt, color: "text-red-600", bg: "bg-red-50" },
-  ];
-
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-8">Tableau de bord</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {cards.map((card) => (
-          <div key={card.label} className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex items-center gap-4">
-            <div className={`p-3 rounded-full ${card.bg}`}>
-              <card.icon className={`w-6 h-6 ${card.color}`} />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">{card.label}</p>
-              <p className="text-2xl font-semibold text-gray-900">{card.value}</p>
-            </div>
-          </div>
-        ))}
+      <PageHeader title="Tableau de bord" subtitle="Vue d’ensemble de votre activité">
+        <Link href="/admin/properties/new" className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">
+          <Plus className="h-4 w-4" /> Ajouter un bien
+        </Link>
+      </PageHeader>
+
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <KpiCard label="Demandes ce mois" value={data.leadsThisMonth} />
+        <KpiCard label="Biens publiés" value={data.published} hint={`${data.drafts} non publié${data.drafts > 1 ? "s" : ""}`} />
+        <KpiCard label="Agences actives" value={data.agencies} />
+        <KpiCard label="Factures impayées" value={formatPrice(data.unpaidTotal)} />
       </div>
 
-      {agencyPerformance.length > 0 && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Performance des agences</h2>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-gray-500 border-b">
-                <th className="pb-2">Agence</th>
-                <th className="pb-2">Total leads</th>
-                <th className="pb-2">Loués</th>
-                <th className="pb-2">Conversion</th>
-              </tr>
-            </thead>
-            <tbody>
-              {agencyPerformance.map((perf) => (
-                <tr key={perf.name} className="border-b last:border-0">
-                  <td className="py-2">{perf.name}</td>
-                  <td className="py-2">{perf.totalLeads}</td>
-                  <td className="py-2">{perf.rentedLeads}</td>
-                  <td className="py-2">
-                    <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        parseFloat(perf.conversionRate) > 50
-                          ? "bg-green-50 text-green-700"
-                          : "bg-yellow-50 text-yellow-700"
-                      }`}
-                    >
-                      {perf.conversionRate}%
-                    </span>
-                  </td>
-                </tr>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Panel title="Demandes reçues sur 6 mois" className="lg:col-span-2">
+          <ColumnChart data={data.months} />
+        </Panel>
+        <Panel title="Suivi des demandes">
+          <BarList data={data.statuses} empty="Aucune demande pour le moment." />
+        </Panel>
+        <Panel title="Dernières demandes" className="lg:col-span-3">
+          {data.latest.length === 0 ? (
+            <Empty text="Aucune demande pour le moment." />
+          ) : (
+            <ul className="divide-y divide-zinc-100">
+              {data.latest.map((l) => (
+                <li key={l.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-ink">{l.clientName}</p>
+                    <p className="truncate text-muted">{l.property?.title ?? "Bien supprimé"}</p>
+                  </div>
+                  <div className="flex-shrink-0 text-right">
+                    <p className="font-medium text-ink">{STATUS[l.status]}</p>
+                    <p className="text-xs text-muted">{l.createdAt.toLocaleDateString("fr-FR")}</p>
+                  </div>
+                </li>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+            </ul>
+          )}
+          <Link href="/admin/leads" className="mt-3 inline-block text-sm font-semibold text-brand">Voir toutes les demandes →</Link>
+        </Panel>
+      </div>
     </div>
   );
 }

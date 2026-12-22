@@ -14,19 +14,15 @@ export default async function AdminLayout({
   if (!session) return <>{children}</>;
 
   return (
-    <div className="flex min-h-screen bg-neutral-50">
+    <div className="lg:flex min-h-screen bg-neutral-50">
       <AdminSidebar />
-      <main className="flex-1 overflow-x-auto">
+      <main className="flex-1 min-w-0">
         {email && (
-          <div className="bg-neutral-100 border-b border-neutral-200 px-6 py-2 text-xs text-neutral-700 flex items-center gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-orange-700" />
-            <span>
-              Vous êtes connecté en tant qu&apos;administrateur —{" "}
-              <strong>{email}</strong>
-            </span>
-          </div>
+          <p className="truncate border-b border-zinc-200 bg-white px-4 lg:px-8 py-2 text-right text-xs text-muted">
+            Connecté : <strong className="text-ink">{email}</strong>
+          </p>
         )}
-        <div className="p-6 lg:p-8">{children}</div>
+        <div className="mx-auto max-w-6xl p-4 lg:p-8">{children}</div>
       </main>
     </div>
   );

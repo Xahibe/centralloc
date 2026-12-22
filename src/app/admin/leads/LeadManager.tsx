@@ -25,6 +25,7 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
   const [selectedLead, setSelectedLead] = useState<LeadWithRelations | null>(null);
   const [rent, setRent] = useState("");
   const [startDate, setStartDate] = useState("");
+  const [filter, setFilter] = useState("");
 
   const handleMarkRented = async () => {
     if (!selectedLead) return;
@@ -52,7 +53,16 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
 
   const columns = [
     { header: "Code", accessor: (l: LeadWithRelations) => l.leadCode },
-    { header: "Client", accessor: (l: LeadWithRelations) => l.clientName },
+    {
+      header: "Client",
+      accessor: (l: LeadWithRelations) => (
+        <div>
+          <p className="font-medium">{l.clientName}</p>
+          {l.clientPhone && <a href={`tel:${l.clientPhone.replace(/\s/g, "")}`} className="block text-brand">{l.clientPhone}</a>}
+          {l.clientEmail && <a href={`mailto:${l.clientEmail}`} className="block break-all text-brand">{l.clientEmail}</a>}
+        </div>
+      ),
+    },
     { header: "Bien", accessor: (l: LeadWithRelations) => l.property?.title || "Bien supprimé" },
     { header: "Agence", accessor: (l: LeadWithRelations) => l.agency.name },
     {
@@ -67,7 +77,7 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
               : "bg-red-50 text-red-700"
           }`}
         >
-          {l.status === "SENT" ? "Envoyé" : l.status === "RENTED" ? "Loué" : "Perdu"}
+          {l.status === "SENT" ? "En attente" : l.status === "RENTED" ? "Loué" : "Perdu"}
         </span>
       ),
     },
@@ -88,6 +98,7 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
                     <DialogTitle>Marquer comme loué</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4">
+                    <p className="text-sm text-muted">Loyer mensuel (FCFA) et date de début du bail</p>
                     <Input
                       type="number"
                       placeholder="Loyer mensuel"
@@ -132,5 +143,35 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
     },
   ];
 
-  return <AdminTable data={leads} columns={columns} />;
+  const filters = [
+    { value: "", label: "Toutes" },
+    { value: "SENT", label: "En attente" },
+    { value: "RENTED", label: "Louées" },
+    { value: "LOST", label: "Perdues" },
+  ];
+  const visible = filter ? leads.filter((l) => l.status === filter) : leads;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Filtrer par statut">
+        {filters.map((f) => (
+          <button
+            key={f.value}
+            onClick={() => setFilter(f.value)}
+            aria-pressed={filter === f.value}
+            className={`h-10 flex-shrink-0 rounded-full border px-4 text-sm font-medium ${filter === f.value ? "border-brand bg-brand text-white" : "border-gray-300 bg-white"}`}
+          >
+            {f.label} ({f.value ? leads.filter((l) => l.status === f.value).length : leads.length})
+          </button>
+        ))}
+      </div>
+      <AdminTable
+        data={visible}
+        columns={columns}
+        emptyMessage="Aucune demande."
+        searchPlaceholder="Client, code, bien, agence"
+        searchText={(l) => `${l.clientName} ${l.leadCode} ${l.property?.title ?? ""} ${l.agency.name} ${l.clientEmail} ${l.clientPhone ?? ""}`}
+      />
+    </div>
+  );
 }

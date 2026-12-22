@@ -19,11 +19,15 @@ export function InvoiceManager({ initialInvoices }: { initialInvoices: InvoiceFu
   const [invoices, setInvoices] = useState(initialInvoices);
 
   const handlePay = async (id: string) => {
-    await fetch(`/api/admin/invoices/${id}`, {
+    const res = await fetch(`/api/admin/invoices/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: "PAID" }),
     });
+    if (!res.ok) {
+      toast.error("La facture n’a pas pu être mise à jour.");
+      return;
+    }
     setInvoices(prev =>
       prev.map(inv => (inv.id === id ? { ...inv, status: "PAID" } : inv))
     );
@@ -62,7 +66,7 @@ export function InvoiceManager({ initialInvoices }: { initialInvoices: InvoiceFu
   return (
     <div className="space-y-4">
       <InvoiceGenerator />
-      <AdminTable data={invoices} columns={columns} />
+      <AdminTable data={invoices} columns={columns} emptyMessage="Aucune facture pour le moment." searchPlaceholder="Agence" searchText={(i) => i.agency.name} />
     </div>
   );
 }

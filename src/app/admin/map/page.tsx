@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { MapAdmin } from "./MapAdmin";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export default async function MapPage() {
     );
     return (
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Carte des biens</h1>
+        <PageHeader title="Carte des biens" />
         <div className="h-[70vh] rounded-3xl overflow-hidden border border-gray-200">
           <MapAdmin properties={properties} />
         </div>
@@ -34,7 +35,7 @@ export default async function MapPage() {
     console.error(error);
     return (
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Carte des biens</h1>
+        <PageHeader title="Carte des biens" />
         <p className="text-red-500">Impossible de charger la carte.</p>
       </div>
     );

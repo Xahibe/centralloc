@@ -32,6 +32,8 @@ interface PropertyFormProps {
   agencies: Agency[];
 }
 
+const toNumber = (v: unknown) => (v === "" || v === null || v === undefined ? undefined : Number(v));
+
 const steps = [
   { title: "Localisation & Caractéristiques", fields: ["location", "type", "bedrooms", "bathrooms", "area", "amenities"] },
   { title: "Photos & Prix", fields: ["pricePerNight", "pricePerMonth", "photos"] },
@@ -156,8 +158,14 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
   const progress = ((currentStep + 1) / steps.length) * 100;
 
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6 bg-white rounded-3xl shadow-sm border p-6">
+    <form
+      onSubmit={handleSubmit(handleFormSubmit, (invalid) =>
+        toast.error(Object.values(invalid).map((e: any) => e?.message).filter(Boolean).join(" · ") || "Vérifiez les champs.")
+      )}
+      className="space-y-6 bg-white rounded-2xl border border-zinc-200 p-4 sm:p-6"
+    >
       <Progress value={progress} className="h-2" />
+      <p className="text-sm text-muted">Étape {currentStep + 1} sur {steps.length}</p>
       <h2 className="text-xl font-semibold">{steps[currentStep].title}</h2>
 
       {/* Étape 1 : Localisation & Caractéristiques */}
@@ -200,24 +208,24 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
             <div className="flex gap-2">
               <div className="flex-1">
                 <label className="block text-sm font-medium mb-1">Latitude</label>
-                <Input type="number" step="any" {...register("latitude", { valueAsNumber: true })} placeholder="5.36" />
+                <Input type="number" step="any" {...register("latitude", { setValueAs: toNumber })} placeholder="5.36" />
               </div>
               <div className="flex-1">
                 <label className="block text-sm font-medium mb-1">Longitude</label>
-                <Input type="number" step="any" {...register("longitude", { valueAsNumber: true })} placeholder="-4.01" />
+                <Input type="number" step="any" {...register("longitude", { setValueAs: toNumber })} placeholder="-4.01" />
               </div>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Surface (m²)</label>
-              <Input type="number" {...register("area", { valueAsNumber: true })} placeholder="120" />
+              <Input type="number" {...register("area", { setValueAs: toNumber })} placeholder="120" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Chambres</label>
-              <Input type="number" {...register("bedrooms", { valueAsNumber: true })} placeholder="2" />
+              <Input type="number" {...register("bedrooms", { setValueAs: toNumber })} placeholder="2" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Salles de bain</label>
-              <Input type="number" {...register("bathrooms", { valueAsNumber: true })} placeholder="1" />
+              <Input type="number" {...register("bathrooms", { setValueAs: toNumber })} placeholder="1" />
             </div>
           </div>
           <div>
@@ -261,15 +269,15 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">Prix par nuit (XOF)</label>
-              <Input type="number" {...register("pricePerNight", { valueAsNumber: true })} placeholder="25000" />
+              <Input type="number" {...register("pricePerNight", { setValueAs: toNumber })} placeholder="25000" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Prix par mois (XOF)</label>
-              <Input type="number" {...register("pricePerMonth", { valueAsNumber: true })} placeholder="350000" />
+              <Input type="number" {...register("pricePerMonth", { setValueAs: toNumber })} placeholder="350000" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Note sanitaire (1-5)</label>
-              <Input type="number" min={1} max={5} {...register("sanitaryScore", { valueAsNumber: true })} />
+              <Input type="number" min={1} max={5} {...register("sanitaryScore", { setValueAs: toNumber })} />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Commentaire sanitaire</label>
@@ -282,6 +290,9 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Photos</label>
+            {initialData?.photos?.length > 0 && (
+              <p className="mb-2 text-sm text-amber-800">Ajouter de nouvelles photos remplace toutes les photos actuelles.</p>
+            )}
             <FileUpload
               onUpload={(files) => setUploadedFiles((prev) => [...prev, ...files])}
               existingFiles={initialData?.photos?.map((p: any) => ({ url: p.url, id: p.id })) || []}
@@ -312,7 +323,7 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
           <div className="flex items-center gap-4">
             <label className="flex items-center gap-2">
               <input type="checkbox" {...register("published")} />
-              <span className="text-sm">Publier</span>
+              <span className="text-sm">Publier (visible sur le site)</span>
             </label>
           </div>
         </div>

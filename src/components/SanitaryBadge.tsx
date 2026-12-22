@@ -1,11 +1,12 @@
 import { cn } from "@/lib/utils";
-import { Star, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
 interface SanitaryBadgeProps {
   score: number;
   comment?: string | null;
   date?: Date | null;
   showDetails?: boolean;
+  compact?: boolean;
   className?: string;
 }
 
@@ -26,7 +27,7 @@ const scoreConfig = {
     bg: "bg-red-100",
     text: "text-red-800",
     border: "border-red-300",
-    label: "Mauvais",
+    label: "À améliorer",
   },
 };
 
@@ -35,6 +36,7 @@ export function SanitaryBadge({
   comment,
   date,
   showDetails = false,
+  compact = false,
   className,
 }: SanitaryBadgeProps) {
   const config =
@@ -44,16 +46,16 @@ export function SanitaryBadge({
     <div className={cn("flex flex-col gap-1", className)}>
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold border",
+          "inline-flex w-fit items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold border",
           config.bg,
           config.text,
           config.border
         )}
       >
-        <ShieldCheck className="w-4 h-4" />
-        <Star className="w-4 h-4 fill-current" />
+        <ShieldCheck className="w-4 h-4" aria-hidden />
+        <span className="sr-only">Note sanitaire</span>
         <span>{score}/5</span>
-        <span className="hidden sm:inline">· {config.label}</span>
+        {!compact && <span className="hidden sm:inline">· {config.label}</span>}
       </span>
       {showDetails && comment && (
         <p className="text-xs text-gray-600 mt-1 ml-1">{comment}</p>

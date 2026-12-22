@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { InvoiceManager } from "./InvoiceManager";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export default async function InvoicesPage() {
     });
     return (
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Factures</h1>
+        <PageHeader title="Factures" />
         <InvoiceManager initialInvoices={invoices} />
       </div>
     );
@@ -28,7 +29,7 @@ export default async function InvoicesPage() {
     console.error(error);
     return (
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Factures</h1>
+        <PageHeader title="Factures" />
         <p className="text-red-500">Impossible de charger les factures.</p>
       </div>
     );

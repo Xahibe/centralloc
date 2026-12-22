@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { Mail, MapPin } from "lucide-react";
 
@@ -25,6 +26,9 @@ function LiveCounter() {
 }
 
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <footer className="bg-surface border-t border-zinc-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -66,6 +70,11 @@ export function Footer() {
                   className="hover:text-brand transition-colors"
                 >
                   Autour de moi
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-brand transition-colors">
+                  À propos
                 </Link>
               </li>
             </ul>

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { LeadManager } from "./LeadManager";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export default async function LeadsPage() {
     });
     return (
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Leads</h1>
+        <PageHeader title="Demandes" />
         <LeadManager initialLeads={leads} />
       </div>
     );
@@ -24,8 +25,8 @@ export default async function LeadsPage() {
     console.error(error);
     return (
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Leads</h1>
-        <p className="text-red-500">Impossible de charger les leads.</p>
+        <PageHeader title="Demandes" />
+        <p className="text-red-500">Impossible de charger les demandes.</p>
       </div>
     );
   }

@@ -9,8 +9,12 @@ import { ReviewList } from "@/components/ReviewList";
 import { PropertyCard } from "@/components/PropertyCard";
 import { MapClientWrapper } from "@/components/MapClientWrapper";
 import { ShareButtons } from "@/components/ShareButtons";
-import { formatPrice, calculateWeightedSanitaryScore } from "@/lib/utils";
-import { Wifi, Wind, Car, ChefHat, ShieldCheck } from "lucide-react";
+import { formatPrice } from "@/lib/utils";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { StateMessage } from "@/components/StateMessage";
+import { PROPERTY_TYPES, AMENITY_LABELS } from "@/lib/propertyLabels";
+import Link from "next/link";
+import { Wifi, Wind, Car, ChefHat, Check, ChevronLeft, MapPin, WifiOff } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -48,8 +52,7 @@ export default async function PropertyDetailPage({ params }: Props) {
       },
     });
 
-    if (!property || !property.published) notFound();
-
+    if (property?.published) {
     // Biens similaires
     similarProperties = await prisma.property.findMany({
       where: {
@@ -73,23 +76,27 @@ export default async function PropertyDetailPage({ params }: Props) {
         data: { views: { increment: 1 } },
       });
     } catch (e) {}
+    }
   } catch (error) {
     console.error(error);
-    return <div className="text-center py-20">Erreur de chargement.</div>;
+    return (
+      <main className="mx-auto max-w-xl px-4 py-16">
+        <StateMessage icon={WifiOff} title="Cette annonce ne se charge pas" text="Le problème vient de notre côté. Réessayez dans quelques instants.">
+          <a href={`/property/${params.id}`} className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white">Réessayer</a>
+        </StateMessage>
+      </main>
+    );
   }
 
-  const weightedScore = calculateWeightedSanitaryScore(
-    property.sanitaryScore,
-    property.sanitaryControlDate
-  );
-  const displayScore = Math.round(weightedScore);
+  // Hors du try : notFound() doit pouvoir interrompre le rendu (vraie page 404).
+  if (!property || !property.published) notFound();
 
-  // Vérifier disponibilité actuelle
-  const isAvailable = property.availability.some(
-    (a: any) => new Date(a.date) >= new Date() && a.status === "AVAILABLE"
-  );
+  // On affiche la note réelle (sur 5), telle que saisie lors du contrôle.
+  const displayScore = property.sanitaryScore;
 
-  const unavailableDates = property.availability.map((a: any) => a.date);
+  const unavailableDates = property.availability
+    .filter((d: any) => d.status === "UNAVAILABLE")
+    .map((d: any) => d.date);
   const galleryImages = property.photos.map((p: any) => ({
     url: p.url,
     alt: property.title,
@@ -100,24 +107,28 @@ export default async function PropertyDetailPage({ params }: Props) {
     AC: <Wind className="w-5 h-5" />,
     Parking: <Car className="w-5 h-5" />,
     Cuisine: <ChefHat className="w-5 h-5" />,
-    Piscine: <ShieldCheck className="w-5 h-5" />,
-    Jardin: <ShieldCheck className="w-5 h-5" />,
-    Terrasse: <ShieldCheck className="w-5 h-5" />,
-  };
+      };
 
   const baseUrl = process.env.NEXTAUTH_URL || "https://centralloc.vercel.app";
 
   return (
-    <main className="min-h-screen bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <main className="min-h-screen bg-white pb-24 lg:pb-0">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8">
+        <div className="mb-3 flex items-center justify-between">
+          <Link href="/search" className="inline-flex items-center gap-1 py-2 text-sm font-medium text-muted hover:text-brand">
+            <ChevronLeft className="h-4 w-4" /> Tous les biens
+          </Link>
+          <FavoriteButton propertyId={property.id} />
+        </div>
         <ImageGallery images={galleryImages} />
         <div className="lg:grid lg:grid-cols-3 lg:gap-8 mt-6">
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 min-w-0 space-y-8">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold">
-                {property.title}
-              </h1>
-              <p className="text-lg text-gray-600 mt-1">{property.location}</p>
+              <p className="text-sm font-semibold text-brand">{PROPERTY_TYPES[property.type] || property.type}</p>
+              <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-ink">{property.title}</h1>
+              <p className="mt-2 flex items-center gap-1 text-muted">
+                <MapPin className="h-4 w-4 flex-shrink-0" /> {property.location}
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -141,23 +152,23 @@ export default async function PropertyDetailPage({ params }: Props) {
             </div>
 
             {/* Caractéristiques */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-3 gap-3">
               {property.area && (
-                <div className="bg-gray-50 p-4 rounded-2xl text-center">
+                <div className="bg-surface p-3 sm:p-4 rounded-2xl text-center">
                   <p className="text-2xl font-bold">{property.area}</p>
                   <p className="text-xs text-gray-600">m²</p>
                 </div>
               )}
               {property.bedrooms && (
-                <div className="bg-gray-50 p-4 rounded-2xl text-center">
+                <div className="bg-surface p-3 sm:p-4 rounded-2xl text-center">
                   <p className="text-2xl font-bold">{property.bedrooms}</p>
-                  <p className="text-xs text-gray-600">chambres</p>
+                  <p className="text-xs text-gray-600">chambre{property.bedrooms > 1 ? "s" : ""}</p>
                 </div>
               )}
               {property.bathrooms && (
-                <div className="bg-gray-50 p-4 rounded-2xl text-center">
+                <div className="bg-surface p-3 sm:p-4 rounded-2xl text-center">
                   <p className="text-2xl font-bold">{property.bathrooms}</p>
-                  <p className="text-xs text-gray-600">sdb</p>
+                  <p className="text-xs text-gray-600">salle{property.bathrooms > 1 ? "s" : ""} de bain</p>
                 </div>
               )}
             </div>
@@ -172,7 +183,7 @@ export default async function PropertyDetailPage({ params }: Props) {
                       key={a}
                       className="flex items-center gap-2 text-sm bg-gray-50 rounded-xl px-3 py-2"
                     >
-                      {amenityIcons[a] || "•"} {a}
+                      {amenityIcons[a] || <Check className="w-5 h-5" />} {AMENITY_LABELS[a] || a}
                     </li>
                   ))}
                 </ul>
@@ -182,15 +193,7 @@ export default async function PropertyDetailPage({ params }: Props) {
             {/* Calendrier + disponibilité */}
             <div>
               <h2 className="text-xl font-semibold mb-4">Disponibilités</h2>
-              {isAvailable ? (
-                <p className="text-green-600 text-sm font-medium mb-2">
-                  Disponible actuellement
-                </p>
-              ) : (
-                <p className="text-red-500 text-sm font-medium mb-2">
-                  Indisponible pour les 30 prochains jours
-                </p>
-              )}
+              <p className="text-sm text-muted mb-3">Confirmez vos dates avec l’agence avant tout engagement.</p>
               <AvailabilityCalendar unavailableDates={unavailableDates} />
             </div>
 
@@ -239,12 +242,12 @@ export default async function PropertyDetailPage({ params }: Props) {
           </div>
 
           {/* Colonne droite : réservation */}
-          <div className="mt-8 lg:mt-0">
-            <div className="sticky top-8 space-y-6">
-              <div className="bg-white rounded-3xl shadow-lg border p-6 space-y-6">
+          <div id="contact" className="mt-8 lg:mt-0 scroll-mt-20">
+            <div className="lg:sticky lg:top-24 space-y-6">
+              <div className="bg-white rounded-2xl shadow-lg border border-zinc-200 p-5 sm:p-6 space-y-5">
                 <AgencyInfo agency={property.agency} />
                 <div>
-                  <p className="text-sm text-gray-500">Prix par mois</p>
+                  <p className="text-sm text-gray-500">Loyer par mois</p>
                   <p className="text-3xl font-bold">
                     {formatPrice(property.pricePerMonth)}
                   </p>
@@ -262,6 +265,15 @@ export default async function PropertyDetailPage({ params }: Props) {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Mobile : prix et contact toujours à portée de pouce */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-zinc-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <p className="min-w-0">
+          <span className="block truncate text-lg font-bold text-ink">{formatPrice(property.pricePerMonth)}</span>
+          <span className="text-xs text-muted">par mois</span>
+        </p>
+        <a href="#contact" className="flex-shrink-0 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white">Contacter</a>
       </div>
     </main>
   );

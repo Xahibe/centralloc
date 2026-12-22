@@ -62,17 +62,18 @@ export function AgencyManager({ initialAgencies }: AgencyManagerProps) {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Supprimer cette agence ?")) return;
+    if (!confirm("Supprimer définitivement cette agence ?")) return;
     try {
-      await fetch(`/api/admin/agencies`, {
+      const res = await fetch(`/api/admin/agencies`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
+      if (!res.ok) throw new Error("Erreur");
       setAgencies((prev) => prev.filter((a) => a.id !== id));
       toast.success("Agence supprimée.");
     } catch {
-      toast.error("Échec de la suppression.");
+      toast.error("Suppression impossible. Une agence qui a des biens ou des demandes ne peut pas être supprimée : désactivez-la.");
     }
   };
 
@@ -99,6 +100,7 @@ export function AgencyManager({ initialAgencies }: AgencyManagerProps) {
           <Button
             variant="ghost"
             size="sm"
+            aria-label={`Modifier ${a.name}`}
             onClick={() => {
               setEditing(a);
               setOpen(true);
@@ -106,7 +108,7 @@ export function AgencyManager({ initialAgencies }: AgencyManagerProps) {
           >
             <Pencil className="w-4 h-4" />
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => handleDelete(a.id)}>
+          <Button variant="ghost" size="sm" aria-label={`Supprimer ${a.name}`} onClick={() => handleDelete(a.id)}>
             <Trash2 className="w-4 h-4 text-red-500" />
           </Button>
         </div>
@@ -147,7 +149,7 @@ export function AgencyManager({ initialAgencies }: AgencyManagerProps) {
         </DialogContent>
       </Dialog>
 
-      <AdminTable data={agencies} columns={columns} />
+      <AdminTable data={agencies} columns={columns} emptyMessage="Aucune agence pour le moment." searchPlaceholder="Nom ou e-mail" searchText={(a) => `${a.name} ${a.contactEmail}`} />
     </div>
   );
 }

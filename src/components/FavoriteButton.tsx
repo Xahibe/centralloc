@@ -18,6 +18,7 @@ export function FavoriteButton({ propertyId }: { propertyId: string }) {
       addFavorite(propertyId);
       setFav(true);
     }
+    window.dispatchEvent(new Event("favorites-changed"));
   };
 
   return (
@@ -28,7 +29,8 @@ export function FavoriteButton({ propertyId }: { propertyId: string }) {
         toggle();
       }}
       className="p-2 rounded-full bg-white/80 hover:bg-white shadow-sm transition"
-      aria-label="Ajouter aux favoris"
+      aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"}
+      aria-pressed={fav}
     >
       <Heart
         className={`w-5 h-5 ${
