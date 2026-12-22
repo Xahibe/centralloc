@@ -19,10 +19,11 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+export async function POST(req: NextRequest) {
   const { prisma } = await import("@/lib/prisma");
   const { getServerSession } = await import("next-auth");
   const { authOptions } = await import("@/lib/auth");
+  const { logAdminAction } = await import("@/lib/auditLog");
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
@@ -52,5 +53,11 @@ export async function POST() {
     });
     createdInvoices.push(invoice);
   }
+  await logAdminAction(session, req, {
+    action: "invoice.generateMonthly",
+    entity: "Invoice",
+    after: { count: createdInvoices.length, ids: createdInvoices.map((i) => i.id) },
+  });
+
   return NextResponse.json({ count: createdInvoices.length, invoices: createdInvoices });
 }

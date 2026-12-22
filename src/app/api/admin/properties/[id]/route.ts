@@ -6,10 +6,12 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   const { prisma } = await import("@/lib/prisma");
   const { getServerSession } = await import("next-auth");
   const { authOptions } = await import("@/lib/auth");
+  const { logAdminAction } = await import("@/lib/auditLog");
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   try {
     const formData = await req.formData();
+    const before = await prisma.property.findUnique({ where: { id: params.id } });
     const property = await prisma.property.update({
       where: { id: params.id },
       data: {
@@ -52,6 +54,14 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       }
     }
 
+    await logAdminAction(session, req, {
+      action: "property.update",
+      entity: "Property",
+      entityId: property.id,
+      before: before as never,
+      after: property as never,
+    });
+
     return NextResponse.json({ success: true, property });
   } catch (error: any) {
     console.error(error);
@@ -63,16 +73,24 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   const { prisma } = await import("@/lib/prisma");
   const { getServerSession } = await import("next-auth");
   const { authOptions } = await import("@/lib/auth");
+  const { logAdminAction } = await import("@/lib/auditLog");
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   try {
     const propertyId = params.id;
+    const before = await prisma.property.findUnique({ where: { id: propertyId } });
     await prisma.visitSlot.deleteMany({ where: { propertyId } });
     await prisma.review.deleteMany({ where: { propertyId } });
     await prisma.availability.deleteMany({ where: { propertyId } });
     await prisma.photo.deleteMany({ where: { propertyId } });
     await prisma.lead.updateMany({ where: { propertyId }, data: { propertyId: null } });
     await prisma.property.delete({ where: { id: propertyId } });
+    await logAdminAction(session, req, {
+      action: "property.delete",
+      entity: "Property",
+      entityId: propertyId,
+      before: before as never,
+    });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error(error);

@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
   const { prisma } = await import("@/lib/prisma");
   const { getServerSession } = await import("next-auth");
   const { authOptions } = await import("@/lib/auth");
+  const { logAdminAction } = await import("@/lib/auditLog");
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
@@ -69,6 +70,13 @@ export async function POST(req: NextRequest) {
   for (const dateStr of unavailableDates) {
     if (dateStr) await prisma.availability.create({ data: { propertyId: property.id, date: new Date(dateStr), status: "UNAVAILABLE" } });
   }
+
+  await logAdminAction(session, req, {
+    action: "property.create",
+    entity: "Property",
+    entityId: property.id,
+    after: property as never,
+  });
 
   return NextResponse.json({ success: true, property }, { status: 201 });
 }

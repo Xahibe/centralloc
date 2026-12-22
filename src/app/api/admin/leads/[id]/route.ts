@@ -68,6 +68,14 @@ export async function POST(request: NextRequest) {
       agencyEmail: agency.leadEmail,
     });
 
+    const { logAdminAction } = await import("@/lib/auditLog");
+    await logAdminAction(session, request, {
+      action: "lead.create",
+      entity: "Lead",
+      entityId: lead.id,
+      after: lead as never,
+    });
+
     return NextResponse.json({ success: true, leadCode, leadId: lead.id }, { status: 201 });
   } catch (error) {
     console.error("Erreur POST /api/admin/leads/[id] :", error);
