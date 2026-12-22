@@ -3,6 +3,7 @@ export async function GET() {
   const text = `User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /api/admin/
 Disallow: /api/
 Sitemap: ${baseUrl}/sitemap.xml
 `;
