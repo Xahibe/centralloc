@@ -11,7 +11,7 @@ function LiveCounter() {
   useEffect(() => {
     fetch("/api/properties?limit=1")
       .then((res) => res.json())
-      .then((data) => setCount(data.total))
+      .then((data) => setCount(typeof data.total === "number" ? data.total : null))
       .catch(() => setCount(null));
   }, []);
 
@@ -34,7 +34,7 @@ export function Footer() {
           <div className="col-span-1 md:col-span-2">
             <Logo className="mb-3" />
             <p className="text-sm text-muted max-w-md leading-relaxed">
-              La première plateforme centralisée de location immobilière en
+              Une plateforme centralisée de location immobilière en
               Afrique. Trouvez l’appartement, la villa ou la chambre d’hôtel
               qu’il vous faut, avec une note sanitaire sur chaque fiche.
             </p>
