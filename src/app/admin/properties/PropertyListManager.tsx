@@ -21,9 +21,10 @@ export function PropertyListManager({
   const [properties, setProperties] = useState(initialProperties);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Supprimer ce bien ?")) return;
+    if (!confirm("Supprimer définitivement ce bien et ses photos ?")) return;
     try {
-      await fetch(`/api/admin/properties/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/admin/properties/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Erreur");
       setProperties((prev) => prev.filter((p) => p.id !== id));
       toast.success("Bien supprimé.");
     } catch {
@@ -36,7 +37,7 @@ export function PropertyListManager({
       header: "Photo",
       accessor: (p: PropertyWithAgency) => (
         <img
-          src={p.photos[0]?.url || "/sample.jpg"}
+          src={p.photos[0]?.url || "/no-photo.svg"}
           alt={p.title}
           className="w-16 h-16 rounded-2xl object-cover"
         />
@@ -61,16 +62,16 @@ export function PropertyListManager({
       accessor: (p: PropertyWithAgency) => (
         <div className="flex gap-2">
           <Link href={`/property/${p.id}`} target="_blank">
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" aria-label="Voir la fiche">
               <Eye className="w-4 h-4" />
             </Button>
           </Link>
           <Link href={`/admin/properties/${p.id}`}>
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" aria-label="Modifier">
               <Pencil className="w-4 h-4" />
             </Button>
           </Link>
-          <Button variant="ghost" size="sm" onClick={() => handleDelete(p.id)}>
+          <Button variant="ghost" size="sm" aria-label="Supprimer" onClick={() => handleDelete(p.id)}>
             <Trash2 className="w-4 h-4 text-red-500" />
           </Button>
         </div>
@@ -85,7 +86,7 @@ export function PropertyListManager({
           <Plus className="w-4 h-4" /> Ajouter un bien
         </Button>
       </Link>
-      <AdminTable data={properties} columns={columns} />
+      <AdminTable data={properties} columns={columns} emptyMessage="Aucun bien pour le moment." searchPlaceholder="Titre, localité, agence" searchText={(p) => `${p.title} ${p.location} ${p.agency.name}`} />
     </div>
   );
 }

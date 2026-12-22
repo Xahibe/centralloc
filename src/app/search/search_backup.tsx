@@ -104,7 +104,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
                       href={`/search?${params.toString()}`}
                       className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium ${
                         p === page
-                          ? "bg-airbnb text-white"
+                          ? "bg-brand text-white"
                           : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
                       }`}
                     >

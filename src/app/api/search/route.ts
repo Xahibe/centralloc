@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   const limit = parseInt(searchParams.get("limit") || "9");
 
   const where: any = { published: true, agency: { active: true } };
-  if (q) where.OR = [{ title: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }];
+  if (q) where.OR = [{ title: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }, { location: { contains: q, mode: "insensitive" } }];
   if (location) where.location = { contains: location, mode: "insensitive" };
   if (type) where.type = type;
   if (minPrice !== undefined || maxPrice !== undefined) {

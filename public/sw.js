@@ -1,6 +1,5 @@
-const CACHE_STATIC = "centralloc-static-v1";
-const CACHE_DYNAMIC = "centralloc-dynamic-v1";
-const CACHE_LEADS = "centralloc-leads-v1";
+const CACHE_STATIC = "centralloc-static-v2";
+const CACHE_DYNAMIC = "centralloc-dynamic-v2";
 
 const STATIC_ASSETS = [
   "/",
@@ -9,7 +8,7 @@ const STATIC_ASSETS = [
   "/offline",
   "/manifest.json",
   "/logo.svg",
-  "/sample.jpg",
+  "/no-photo.svg",
 ];
 
 // Installation : mise en cache des assets statiques
@@ -28,7 +27,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys
-          .filter((key) => key !== CACHE_STATIC && key !== CACHE_DYNAMIC && key !== CACHE_LEADS)
+          .filter((key) => key !== CACHE_STATIC && key !== CACHE_DYNAMIC)
           .map((key) => caches.delete(key))
       );
     })
@@ -40,9 +39,14 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
-  // Pour l'API leads : toujours tenter le réseau d'abord, puis mettre en cache pour sync
-  if (url.pathname.startsWith("/api/leads")) {
-    event.respondWith(networkFirstWithCache(event.request, CACHE_LEADS));
+  // Jamais de cache pour les envois, les données, l'administration ou les autres domaines.
+  // Sans connexion, une demande doit échouer visiblement plutôt que sembler envoyée.
+  if (
+    event.request.method !== "GET" ||
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/admin")
+  ) {
     return;
   }
 
@@ -68,25 +72,6 @@ async function networkFirst(request) {
   }
 }
 
-async function networkFirstWithCache(request, cacheName) {
-  try {
-    const response = await fetch(request);
-    return response;
-  } catch (error) {
-    // Hors ligne : on stocke la requête pour la synchronisation future
-    const cache = await caches.open(cacheName);
-    const clone = request.clone();
-    // On crée une réponse factice pour le client
-    const fallback = new Response(JSON.stringify({ success: true, offline: true }), {
-      headers: { "Content-Type": "application/json" },
-      status: 202,
-    });
-    // On sauvegarde la requête pour la rejouer plus tard
-    cache.put(request.url + Date.now(), clone);
-    return fallback;
-  }
-}
-
 async function cacheFirst(request) {
   const cached = await caches.match(request);
   if (cached) return cached;
@@ -97,26 +82,6 @@ async function cacheFirst(request) {
     return response;
   } catch (error) {
     return new Response("", { status: 408 });
-  }
-}
-
-// Synchronisation en arrière-plan
-self.addEventListener("sync", (event) => {
-  if (event.tag === "sync-leads") {
-    event.waitUntil(syncLeads());
-  }
-});
-
-async function syncLeads() {
-  const cache = await caches.open(CACHE_LEADS);
-  const keys = await cache.keys();
-  for (const request of keys) {
-    try {
-      await fetch(request);
-      await cache.delete(request);
-    } catch (error) {
-      // Réessayera plus tard
-    }
   }
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -10,10 +10,11 @@ interface ImageGalleryProps {
 
 export function ImageGallery({ images }: ImageGalleryProps) {
   const [current, setCurrent] = useState(0);
+  const touchX = useRef<number | null>(null);
 
   if (!images.length) {
     return (
-      <div className="aspect-[16/9] bg-gray-100 rounded-3xl flex items-center justify-center">
+      <div className="aspect-[16/9] bg-gray-100 rounded-2xl flex items-center justify-center">
         <p className="text-gray-400">Aucune photo</p>
       </div>
     );
@@ -25,7 +26,16 @@ export function ImageGallery({ images }: ImageGalleryProps) {
 
   return (
     <div className="space-y-4">
-      <div className="relative aspect-[16/9] rounded-3xl overflow-hidden bg-gray-100">
+      <div
+        className="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] rounded-2xl overflow-hidden bg-gray-100"
+        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (touchX.current === null || images.length < 2) return;
+          const delta = e.changedTouches[0].clientX - touchX.current;
+          if (Math.abs(delta) > 40) goTo(current + (delta < 0 ? 1 : -1));
+          touchX.current = null;
+        }}
+      >
         <Image
           src={images[current].url}
           alt={images[current].alt}
@@ -37,12 +47,14 @@ export function ImageGallery({ images }: ImageGalleryProps) {
           <>
             <button
               onClick={() => goTo(current - 1)}
+              aria-label="Photo précédente"
               className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow transition"
             >
               <ChevronLeft className="w-5 h-5 text-gray-700" />
             </button>
             <button
               onClick={() => goTo(current + 1)}
+              aria-label="Photo suivante"
               className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow transition"
             >
               <ChevronRight className="w-5 h-5 text-gray-700" />
@@ -60,8 +72,9 @@ export function ImageGallery({ images }: ImageGalleryProps) {
             <button
               key={idx}
               onClick={() => setCurrent(idx)}
+              aria-label={`Voir la photo ${idx + 1}`}
               className={`relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 border-2 transition ${
-                idx === current ? "border-airbnb" : "border-transparent"
+                idx === current ? "border-brand" : "border-transparent"
               }`}
             >
               <Image

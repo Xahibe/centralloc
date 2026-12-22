@@ -15,22 +15,17 @@ export function AvailabilityCalendar({
   nextYear.setFullYear(today.getFullYear() + 1);
 
   return (
-    <div className="p-3 sm:p-4 bg-white rounded-3xl shadow-sm border border-gray-200">
+    <div className="p-3 sm:p-4 bg-white rounded-2xl border border-zinc-200">
       <Calendar
-        mode="multiple"
-        selected={unavailableDates}
-        onSelect={() => {}}
         locale={fr}
         fromDate={today}
         toDate={nextYear}
-        disabled={(date) =>
-          unavailableDates.some((d) => d.toDateString() === date.toDateString())
-        }
+        disabled={(date) => unavailableDates.some((d) => new Date(d).toDateString() === date.toDateString())}
+        modifiers={{ booked: unavailableDates.map((d) => new Date(d)) }}
+        modifiersClassNames={{ booked: "line-through" }}
         className="w-full flex justify-center"
       />
-      <p className="text-xs text-gray-500 text-center mt-2">
-        Dates grisées = indisponibles
-      </p>
+      <p className="text-xs text-muted text-center mt-2">Les dates barrées sont indisponibles.</p>
     </div>
   );
 }

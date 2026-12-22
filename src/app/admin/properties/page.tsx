@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { PropertyListManager } from "./PropertyListManager";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export default async function PropertiesPage() {
     });
     return (
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Biens</h1>
+        <PageHeader title="Biens" />
         <PropertyListManager initialProperties={properties} />
       </div>
     );
@@ -22,7 +23,7 @@ export default async function PropertiesPage() {
     console.error(error);
     return (
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Biens</h1>
+        <PageHeader title="Biens" />
         <p className="text-red-500">Impossible de charger les biens.</p>
       </div>
     );

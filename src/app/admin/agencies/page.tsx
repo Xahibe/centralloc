@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/PageHeader";
 import { AgencyManager } from "./AgencyManager";
 
 export const dynamic = "force-dynamic";
@@ -8,11 +9,11 @@ export default async function AgenciesPage() {
     const agencies = await prisma.agency.findMany({ orderBy: { createdAt: "desc" } });
     return (
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Agences</h1>
+        <PageHeader title="Agences" />
         <AgencyManager initialAgencies={agencies} />
       </div>
     );
   } catch (error) {
-    return <div><h1 className="text-2xl font-bold text-gray-900 mb-6">Agences</h1><p className="text-red-500">Impossible de charger les agences.</p></div>;
+    return <div><PageHeader title="Agences" /><p className="text-red-500">Impossible de charger les agences.</p></div>;
   }
 }

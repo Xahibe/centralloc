@@ -43,7 +43,7 @@ export function FileUpload({
     <div className="space-y-3">
       <div
         {...getRootProps()}
-        className="border-2 border-dashed border-gray-300 rounded-3xl p-6 text-center cursor-pointer hover:border-airbnb transition"
+        className="border-2 border-dashed border-gray-300 rounded-3xl p-6 text-center cursor-pointer hover:border-brand transition"
       >
         <input {...getInputProps()} />
         <UploadCloud className="mx-auto h-10 w-10 text-gray-400" />

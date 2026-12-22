@@ -85,7 +85,7 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
           </svg>
         </div>
         <h3 className="text-lg font-semibold text-green-800">Demande envoyée !</h3>
-        <p className="text-sm text-green-600">L'agence reviendra vers vous rapidement.</p>
+        <p className="text-sm text-green-700">Votre demande est enregistrée pour cette agence.</p>
         <button
           type="button"
           onClick={() => setSuccess(false)}
@@ -100,15 +100,15 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Nom complet *</label>
-        <Input value={guestName} onChange={(e) => setGuestName(e.target.value)} placeholder="Votre nom" required />
+        <label htmlFor="c-name" className="block text-sm font-medium text-gray-700 mb-1">Nom complet *</label>
+        <Input id="c-name" autoComplete="name" value={guestName} onChange={(e) => setGuestName(e.target.value)} placeholder="Votre nom" required />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="c-email" className="block text-sm font-medium text-gray-700 mb-1">
           Email <span className="text-gray-400">(optionnel)</span>
         </label>
-        <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="votre@email.com" />
+        <Input id="c-email" autoComplete="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="votre@email.com" />
       </div>
 
       {/* Téléphone avec indicatif séparé et pleine largeur */}
@@ -119,7 +119,7 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
         <select
           value={selectedCode}
           onChange={(e) => setSelectedCode(e.target.value)}
-          className="w-full h-10 rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-700 mb-2 outline-none focus:border-airbnb focus:ring-1 focus:ring-airbnb/20"
+          className="w-full h-10 rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-700 mb-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/20"
         >
           {countryCodes.map((c) => (
             <option key={c.code} value={c.code}>
@@ -139,19 +139,20 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">Période de séjour souhaitée</label>
-        <div className="flex gap-2">
-          <div className="flex-1"><Input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} placeholder="Arrivée" /></div>
-          <div className="flex-1"><Input type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} placeholder="Départ" /></div>
+        <div className="grid grid-cols-2 gap-2">
+          <div><Input aria-label="Date d'arrivée" type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} placeholder="Arrivée" /></div>
+          <div><Input aria-label="Date de départ" type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} placeholder="Départ" /></div>
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Message (optionnel)</label>
+        <label htmlFor="c-msg" className="block text-sm font-medium text-gray-700 mb-1">Message (optionnel)</label>
         <textarea
+          id="c-msg"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={3}
-          className="w-full rounded-2xl border border-gray-300 px-4 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:border-airbnb focus:ring-1 focus:ring-airbnb/20 outline-none resize-none"
+          className="w-full rounded-2xl border border-gray-300 px-4 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:border-brand focus:ring-1 focus:ring-brand/20 outline-none resize-none"
           placeholder="Votre message..."
         />
       </div>
