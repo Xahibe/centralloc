@@ -88,33 +88,46 @@ export async function isLoginRateLimited(
         where: { ip, success: false, createdAt: { gte: since } },
       }),
     ]);
-    return byEmail > 5 || byIp > 5;
+    return byEmail >= 5 || byIp >= 5;
   } catch {
     return false;
   }
 }
 
 /**
- * Cherche un challenge 2FA récemment marqué `usedAt` (< 2 min) correspondant
- * à ce code. Utilisé par authorize pour exiger la 2FA.
+ * La 2FA est activée explicitement (ADMIN_2FA_ENABLED="true"), une fois la base
+ * à jour et le SMTP configuré, pour ne pas bloquer l'accès au déploiement.
  */
-async function findRecentlyUsedChallenge(email: string, code: string) {
+export function isTwoFactorEnabled(): boolean {
+  return process.env.ADMIN_2FA_ENABLED === "true";
+}
+
+/** Vérifie le code du dernier challenge valide et le consomme (usage unique). */
+async function consumeChallenge(email: string, code: string): Promise<boolean> {
   try {
-    const twoMinAgo = new Date(Date.now() - 2 * 60 * 1000);
-    const challenges = await prisma.adminLoginChallenge.findMany({
-      where: {
-        email,
-        usedAt: { not: null, gte: twoMinAgo },
-      },
+    const challenge = await prisma.adminLoginChallenge.findFirst({
+      where: { email, usedAt: null, expiresAt: { gte: new Date() } },
       orderBy: { createdAt: "desc" },
-      take: 5,
     });
-    for (const c of challenges) {
-      if (await bcrypt.compare(code, c.codeHash)) return c;
+    if (!challenge || challenge.attempts >= 5) return false;
+
+    if (!(await bcrypt.compare(code, challenge.codeHash))) {
+      await prisma.adminLoginChallenge.update({
+        where: { id: challenge.id },
+        data: { attempts: { increment: 1 } },
+      });
+      return false;
     }
-    return null;
-  } catch {
-    return null;
+
+    // Condition usedAt: null → deux requêtes simultanées ne peuvent pas réussir.
+    const { count } = await prisma.adminLoginChallenge.updateMany({
+      where: { id: challenge.id, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    return count === 1;
+  } catch (e) {
+    console.error("[auth] Vérification 2FA impossible :", e);
+    return false;
   }
 }
 
@@ -154,16 +167,13 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        // 4. 2FA : code présent, 6 chiffres, et challenge marqué usedAt récent.
-        const code = credentials.code?.trim();
-        if (!code || !/^\d{6}$/.test(code)) {
-          await recordLoginAttempt(email, ip, false);
-          return null;
-        }
-        const challenge = await findRecentlyUsedChallenge(email, code);
-        if (!challenge) {
-          await recordLoginAttempt(email, ip, false);
-          return null;
+        // 4. 2FA (si activée)
+        if (isTwoFactorEnabled()) {
+          const code = credentials.code?.trim() ?? "";
+          if (!/^\d{6}$/.test(code) || !(await consumeChallenge(email, code))) {
+            await recordLoginAttempt(email, ip, false);
+            return null;
+          }
         }
 
         await recordLoginAttempt(email, ip, true);

@@ -6,7 +6,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Laisser passer la page de login et les endpoints d'auth NextAuth
-  // ainsi que les routes 2FA (request-code, verify-code) qui sont par
+  // ainsi que la route 2FA (request-code) qui est par
   // design pré-session.
   if (
     pathname.startsWith("/admin/login") ||

@@ -1,3 +1,4 @@
+import { randomInt } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,12 @@ export async function POST(req: NextRequest) {
       isAllowedAdminEmail,
       isLoginRateLimited,
       recordLoginAttempt,
+      isTwoFactorEnabled,
     } = await import("@/lib/auth");
+
+    if (!isTwoFactorEnabled()) {
+      return NextResponse.json({ ok: true, twoFactor: false });
+    }
 
     const body = await req.json().catch(() => ({}));
     const emailRaw = typeof body.email === "string" ? body.email : "";
@@ -56,7 +62,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Génération du code
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = String(randomInt(100000, 1000000));
     const codeHash = await bcrypt.hash(code, 10);
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
@@ -66,6 +72,11 @@ export async function POST(req: NextRequest) {
 
     // Envoi par e-mail (ou log console si SMTP non configuré)
     if (!process.env.SMTP_HOST || !process.env.SMTP_USER) {
+      if (process.env.NODE_ENV === "production") {
+        // Ne jamais écrire un code de connexion dans les logs de production.
+        console.error("[2FA] SMTP non configuré : code non envoyé.");
+        return genericOk;
+      }
       console.log(
         `[2FA][devMode] Code de connexion pour ${email} : ${code} (valable 10 min)`
       );
@@ -86,7 +97,7 @@ export async function POST(req: NextRequest) {
       await transporter.sendMail({
         from: `"CentralLoc" <${process.env.SMTP_USER}>`,
         to: email,
-        subject: `Code CentralLoc : ${code}`,
+        subject: "Votre code de connexion CentralLoc",
         text: `Votre code de connexion est ${code}, valable 10 minutes.`,
         html: `<p>Votre code de connexion est <strong>${code}</strong>, valable 10 minutes.</p>`,
       });

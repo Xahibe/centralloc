@@ -27,8 +27,21 @@ export default function AdminLoginPage() {
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json().catch(() => ({}));
-      // On passe à l'étape code même si l'e-mail n'est pas valide : c'est voulu
-      // (pas de divulgation d'appartenance à l'allowlist).
+      if (data?.twoFactor === false) {
+        const result = await signIn("credentials", {
+          email,
+          password,
+          redirect: false,
+        });
+        if (!result || result.error) {
+          setError("Identifiants incorrects");
+          return;
+        }
+        window.location.href = "/admin";
+        return;
+      }
+      // Étape code même si l'e-mail est inconnu : c'est voulu (pas de
+      // divulgation d'appartenance à l'allowlist).
       if (data?.devMode) setDevMode(true);
       setStep("code");
     } catch {
@@ -43,18 +56,6 @@ export default function AdminLoginPage() {
     setLoading(true);
     setError("");
     try {
-      const verify = await fetch("/api/admin/auth/verify-code", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, code }),
-      });
-      const vdata = await verify.json().catch(() => ({}));
-      if (!vdata?.ok) {
-        setError("Code incorrect ou expiré");
-        setLoading(false);
-        return;
-      }
-
       const result = await signIn("credentials", {
         email,
         password,
@@ -115,11 +116,8 @@ export default function AdminLoginPage() {
               <p className="text-red-600 text-sm text-center">{error}</p>
             )}
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Envoi du code..." : "Recevoir le code"}
+              {loading ? "Connexion..." : "Continuer"}
             </Button>
-            <p className="text-xs text-neutral-500 text-center">
-              Un code à 6 chiffres sera envoyé à votre e-mail.
-            </p>
           </form>
         )}
 
