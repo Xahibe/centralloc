@@ -119,7 +119,7 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
         <select
           value={selectedCode}
           onChange={(e) => setSelectedCode(e.target.value)}
-          className="w-full h-10 rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-700 mb-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/20"
+          className="w-full h-10 rounded-full border border-gray-300 bg-white px-4 text-sm text-gray-700 mb-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/20"
         >
           {countryCodes.map((c) => (
             <option key={c.code} value={c.code}>

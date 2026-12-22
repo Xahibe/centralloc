@@ -29,7 +29,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
   return (
     <Link
       href={`/property/${property.id}`}
-      className="group block bg-white rounded-2xl overflow-hidden border border-zinc-200 hover:shadow-md transition-shadow duration-200 relative"
+      className="group flex h-full flex-col bg-white rounded-2xl overflow-hidden border border-zinc-200 hover:shadow-md transition-shadow duration-200 relative"
     >
       {/* Badge Nouveau */}
       {isNew && (
@@ -56,7 +56,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
       </div>
 
       <div className="p-3 sm:p-4 space-y-2">
-        <h3 className="font-semibold text-base sm:text-lg text-gray-900 truncate">
+        <h3 className="font-semibold text-base sm:text-lg text-gray-900 leading-snug line-clamp-2 sm:min-h-[2.75em]">
           {property.title}
         </h3>
         <div className="flex items-center gap-1 text-gray-500 text-xs sm:text-sm">
@@ -68,13 +68,12 @@ export function PropertyCard({ property }: PropertyCardProps) {
             </span>
           )}
         </div>
-        <div className="flex flex-wrap items-end justify-between pt-2 border-t border-gray-100 gap-x-2 gap-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
           <SanitaryBadge score={property.sanitaryScore} compact />
           <div className="ml-auto text-right">
-            <p className="text-xs text-gray-500">loyer</p>
             <p className="font-semibold text-sm sm:text-base text-gray-900 whitespace-nowrap">
               {formatPrice(property.pricePerMonth)}
-              <span className="text-[10px] sm:text-xs text-gray-500 font-normal ml-0.5">
+              <span className="text-xs text-gray-500 font-normal ml-px">
                 /mois
               </span>
             </p>

@@ -40,8 +40,8 @@ export function Footer() {
 
   return (
     <footer className="bg-surface border-t border-zinc-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="mb-10 flex flex-col gap-4 rounded-3xl bg-[#2A1208] p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <div className="mb-8 flex flex-col gap-4 rounded-2xl bg-[#2A1208] p-5 sm:p-6 text-white sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-lg font-bold">Vous avez un bien à louer ?</p>
             <p className="text-sm text-orange-50/80">Agences et hôtels, présentez vos biens sur CentralLoc.</p>
@@ -62,13 +62,12 @@ export function Footer() {
           {Object.entries(PROPERTY_TYPES).map(([value, label]) => (
             <Link key={value} href={`/search?type=${value}`} className="rounded-full border border-gray-300 bg-white px-4 py-2 text-ink hover:border-brand">{label}</Link>
           ))}
-          <EcoToggle />
         </nav>
 
         {/* Rangée principale */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-[2fr_3fr] gap-x-4 sm:grid-cols-2 sm:gap-x-6 gap-y-8 lg:grid-cols-4">
           {/* Logo + description + compteur live */}
-          <div className="col-span-1 md:col-span-2">
+          <div className="col-span-2">
             <Logo className="mb-3" />
             <p className="text-sm text-muted max-w-md leading-relaxed">
               Une plateforme centralisée de location immobilière en
@@ -120,14 +119,14 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-muted">
               <li className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-brand mt-0.5" />
+                <MapPin className="w-4 h-4 flex-shrink-0 text-brand mt-0.5" />
                 <span>Abidjan, Côte d’Ivoire</span>
               </li>
               <li className="flex items-start gap-2">
-                <Mail className="w-4 h-4 text-brand mt-0.5" />
+                <Mail className="w-4 h-4 flex-shrink-0 text-brand mt-0.5" />
                 <a
                   href="mailto:contact@centraloc.com"
-                  className="hover:text-brand transition-colors"
+                  className="whitespace-nowrap hover:text-brand transition-colors"
                 >
                   contact@centraloc.com
                 </a>
@@ -137,10 +136,11 @@ export function Footer() {
         </div>
 
         {/* Ligne du bas */}
-        <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+        <div className="mt-8 pt-5 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-4 text-xs text-muted">
           <p>
             &copy; {new Date().getFullYear()} CentralLoc. Tous droits réservés.
           </p>
+          <EcoToggle />
         </div>
       </div>
     </footer>

@@ -130,7 +130,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
 
 export default function SearchPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="min-h-screen bg-gray-50/50">
+    <main className="min-h-[60vh]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-4">Explorer les biens</h1>
         <FilterChips params={searchParams as any} />

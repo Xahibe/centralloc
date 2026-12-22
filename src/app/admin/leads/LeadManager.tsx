@@ -52,7 +52,7 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
   };
 
   const columns = [
-    { header: "Code", accessor: (l: LeadWithRelations) => l.leadCode },
+    { header: "Code", accessor: (l: LeadWithRelations) => <span className="whitespace-nowrap">{l.leadCode}</span> },
     {
       header: "Client",
       accessor: (l: LeadWithRelations) => (
@@ -69,7 +69,7 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
       header: "Statut",
       accessor: (l: LeadWithRelations) => (
         <span
-          className={`px-2 py-1 rounded-full text-xs font-medium ${
+          className={`whitespace-nowrap px-2 py-1 rounded-full text-xs font-medium ${
             l.status === "SENT"
               ? "bg-blue-50 text-blue-700"
               : l.status === "RENTED"

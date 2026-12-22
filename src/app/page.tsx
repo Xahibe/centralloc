@@ -1,5 +1,4 @@
-import { SearchBar } from "@/components/SearchBar";
-import { PlaceSearch } from "@/components/PlaceSearch";
+import { HeroSearch } from "@/components/HeroSearch";
 import { PropertyCard } from "@/components/PropertyCard";
 import Link from "next/link";
 import { MapPin, ShieldCheck, Images } from "lucide-react";
@@ -56,25 +55,20 @@ export default async function HomePage() {
   ];
 
   return (
-    <main className="min-h-screen">
-      <section className="relative overflow-hidden bg-[#2A1208] text-white">
+    <main>
+      <section className="relative z-20 bg-[#2A1208] text-white">
         {/* Plan de quartier stylisé, dessiné en CSS : aucune image à télécharger. */}
-        <div aria-hidden className="absolute inset-0 opacity-20" style={{ backgroundImage: "linear-gradient(#fdba74 1px, transparent 1px), linear-gradient(90deg, #fdba74 1px, transparent 1px)", backgroundSize: "56px 56px", transform: "rotate(-8deg) scale(1.3)" }} />
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:py-20 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:px-8">
+        <div aria-hidden className="absolute inset-0 overflow-hidden"><div className="absolute inset-0 opacity-20" style={{ backgroundImage: "linear-gradient(#fdba74 1px, transparent 1px), linear-gradient(90deg, #fdba74 1px, transparent 1px)", backgroundSize: "56px 56px", transform: "rotate(-8deg) scale(1.3)" }} /></div>
+        <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:py-16 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:px-8">
           <div>
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">
+            <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl xl:text-5xl xl:leading-[1.15]">
               Logez près de ce qui fait <span className="text-orange-300">votre journée</span>
             </h1>
             <p className="mt-4 max-w-xl text-base text-orange-50/90 md:text-lg">
               Indiquez un lieu que vous connaissez. CentralLoc affiche les biens autour, avec leur distance et leur note sanitaire.
             </p>
           </div>
-          <div className="min-w-0 space-y-4 rounded-3xl bg-white/10 p-4 backdrop-blur sm:p-6">
-            <p className="text-sm font-semibold">Autour d’un lieu</p>
-            <PlaceSearch />
-            <p className="pt-2 text-sm font-semibold">Ou par ville et type de bien</p>
-            <div className="text-ink"><SearchBar /></div>
-          </div>
+          <HeroSearch />
         </div>
       </section>
 

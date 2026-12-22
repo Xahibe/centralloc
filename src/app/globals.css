@@ -23,3 +23,29 @@ body {
 .animate-ripple {
   animation: ripple 0.6s ease-out forwards;
 }
+
+/* Fiche d'un bien sur mobile : la barre « Contacter » est fixe, le pied de page lui laisse la place. */
+@media (max-width: 1023px) {
+  body:has([data-contact-bar]) footer {
+    padding-bottom: 5.5rem;
+  }
+}
+
+/* Repères de carte dessinés en CSS (aucune image externe). */
+.pin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #c2410c;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.4);
+}
+.pin-soft {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #18181b;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+}
