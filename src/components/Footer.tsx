@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Logo } from "./Logo";
-import { Mail, MapPin, Phone, ExternalLink } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 function LiveCounter() {
   const [count, setCount] = useState<number | null>(null);
@@ -120,15 +120,6 @@ export function Footer() {
           <p>
             &copy; {new Date().getFullYear()} CentralLoc. Tous droits réservés.
           </p>
-          <div className="flex gap-4">
-            <Link
-              href="/admin/login"
-              className="hover:text-airbnb transition-colors flex items-center gap-1"
-            >
-              <ExternalLink className="w-3 h-3" />
-              Administration
-            </Link>
-          </div>
         </div>
       </div>
     </footer>
