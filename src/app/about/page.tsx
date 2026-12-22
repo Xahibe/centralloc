@@ -1,44 +1,39 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Camera, ShieldCheck, Tag, Building2 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { Facade } from "@/components/Facade";
 
 export const metadata: Metadata = { title: "À propos" };
 
 const promises = [
-  { icon: Camera, title: "Des photos", text: "Chaque annonce présente le bien en images." },
-  { icon: ShieldCheck, title: "Une note sanitaire", text: "Une note sur 5 figure sur chaque fiche, avec la date du contrôle lorsqu’elle est renseignée." },
-  { icon: Tag, title: "Le loyer affiché", text: "Le loyer mensuel est indiqué avant tout contact." },
+  { title: "Des photos", text: "Chaque annonce présente le bien en images." },
+  { title: "Une note sanitaire", text: "Une note sur 5 figure sur chaque fiche, avec la date du contrôle lorsqu’elle est renseignée." },
+  { title: "Le loyer affiché", text: "Le loyer mensuel est indiqué avant tout contact." },
 ];
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10 sm:py-14">
-      <h1 className="text-3xl sm:text-4xl font-bold text-ink">La location, plus claire.</h1>
-      <p className="mt-4 text-lg text-muted">
-        CentralLoc rassemble des appartements, maisons, villas et chambres d’hôtel à louer en Afrique,
-        en commençant par l’Afrique de l’Ouest.
-      </p>
-
-      <div className="mt-10 grid gap-4 sm:grid-cols-3">
-        {promises.map((p) => (
-          <div key={p.title} className="rounded-2xl border border-zinc-200 p-5">
-            <p.icon className="h-6 w-6 text-brand" aria-hidden />
-            <h2 className="mt-3 font-semibold text-ink">{p.title}</h2>
-            <p className="mt-1 text-sm text-muted">{p.text}</p>
+    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+      <h1 className="text-[clamp(3rem,13vw,8.5rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">La location, plus <span className="text-brand">claire</span>.</h1>
+      <div className="mt-10 grid gap-10 lg:mt-16 lg:grid-cols-2 lg:gap-16">
+        <div className="relative self-start p-5 before:absolute before:left-0 before:top-0 before:h-8 before:w-8 before:border-l-2 before:border-t-2 before:border-ink after:absolute after:bottom-0 after:right-0 after:h-8 after:w-8 after:border-b-2 after:border-r-2 after:border-ink">
+          <div className="grid grid-cols-2 gap-5 bg-[#FFEDD5] p-6 text-ink sm:p-10">
+            {["APARTMENT", "HOUSE", "HOTEL_ROOM", "VILLA"].map((t) => <Facade key={t} type={t} className="w-full" />)}
           </div>
-        ))}
+        </div>
+        <div>
+          <p className="text-balance text-2xl font-bold leading-snug tracking-tight sm:text-3xl">CentralLoc rassemble des appartements, maisons, villas et chambres d’hôtel à louer en Afrique, en commençant par l’Afrique de l’Ouest.</p>
+          <ol className="mt-10 border-t-2 border-ink">
+            {promises.map((p, i) => (
+              <li key={p.title} className="flex gap-5 border-b border-zinc-300 py-5">
+                <span className="w-8 flex-shrink-0 text-sm font-bold text-brand">0{i + 1}</span>
+                <div><h2 className="text-xl font-bold">{p.title}</h2><p className="mt-1 text-muted">{p.text}</p></div>
+              </li>
+            ))}
+          </ol>
+          <Link href="/search" className="mt-8 inline-flex min-h-11 items-center gap-2 text-lg font-bold hover:text-brand">Explorer les biens <ArrowUpRight className="h-5 w-5" /></Link>
+        </div>
       </div>
-
-      <section className="mt-10 rounded-2xl bg-surface p-6 sm:p-8">
-        <Building2 className="h-6 w-6 text-brand" aria-hidden />
-        <h2 className="mt-3 text-xl font-bold text-ink">Vous êtes une agence ou un hôtel ?</h2>
-        <p className="mt-2 text-muted">Écrivez-nous pour présenter vos biens sur CentralLoc.</p>
-        <a href="mailto:contact@centraloc.com" className="mt-4 inline-block rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white">
-          contact@centraloc.com
-        </a>
-      </section>
-
-      <Link href="/search" className="mt-8 inline-block font-semibold text-brand">Explorer les biens →</Link>
     </main>
   );
 }

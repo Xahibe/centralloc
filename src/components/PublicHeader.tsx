@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 
 const links = [
   { href: "/search", label: "Explorer" },
-  { href: "/nearby", label: "Autour d’un lieu" },
+  { href: "/nearby", label: "Ma journée" },
   { href: "/favoris", label: "Favoris" },
   { href: "/about", label: "À propos" },
 ];
@@ -34,6 +34,7 @@ export function PublicHeader() {
                 {l.label}
               </Link>
             ))}
+            <Link href="/proposer" className="ml-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand">Proposer un bien</Link>
           </nav>
 
           <button
@@ -60,6 +61,7 @@ export function PublicHeader() {
                 {l.label}
               </Link>
             ))}
+            <Link href="/proposer" onClick={() => setIsOpen(false)} className="my-2 block rounded-full bg-ink py-3 text-center font-semibold text-white">Proposer un bien</Link>
           </div>
         </div>
       )}

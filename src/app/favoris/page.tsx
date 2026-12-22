@@ -43,7 +43,7 @@ export default function FavoritesPage() {
   }, [load]);
 
   return (
-    <main className="min-h-screen bg-gray-50/50">
+    <main className="min-h-[60vh]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <h1 className="text-2xl sm:text-3xl font-bold text-ink">Mes favoris</h1>
         <p className="mt-1 mb-6 text-sm text-muted">Enregistrés sur cet appareil, sans créer de compte.</p>
@@ -64,10 +64,12 @@ export default function FavoritesPage() {
             })()}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {properties.map((p: any) => (
-                <div key={p.id}>
+                <div key={p.id} className="flex flex-col">
+                  <div className="flex-1">
                   <PropertyCard property={p} />
+                  </div>
                   {properties.length > 1 && (
-                    <label className="mt-2 flex items-center gap-2 text-sm font-medium text-ink">
+                    <label className="mt-1 flex min-h-11 items-center gap-2 text-sm font-medium text-ink">
                       <input
                         type="checkbox"
                         className="h-5 w-5 accent-[#C2410C]"

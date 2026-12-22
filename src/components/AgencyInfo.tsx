@@ -20,7 +20,7 @@ export function AgencyInfo({ agency }: AgencyInfoProps) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <h4 className="font-semibold text-gray-900 truncate">{agency.name}</h4>
+          <h4 className="font-semibold text-gray-900 break-words">{agency.name}</h4>
           {agency.verified && (
             <span className="text-green-600 flex items-center gap-1 text-xs font-medium">
               <CheckCircle2 className="w-4 h-4" />

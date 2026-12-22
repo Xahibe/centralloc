@@ -177,7 +177,7 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">Agence</label>
-              <select {...register("agencyId")} className="w-full h-10 rounded-full border border-gray-300 px-4 text-sm">
+              <select {...register("agencyId")} className="w-full h-10 rounded-full border border-gray-300 bg-white px-4 text-sm">
                 <option value="">Sélectionner...</option>
                 {agencies.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
@@ -188,7 +188,7 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Type</label>
-              <select {...register("type")} className="w-full h-10 rounded-full border border-gray-300 px-4 text-sm">
+              <select {...register("type")} className="w-full h-10 rounded-full border border-gray-300 bg-white px-4 text-sm">
                 <option value="APARTMENT">Appartement</option>
                 <option value="HOUSE">Maison</option>
                 <option value="HOTEL_ROOM">Chambre d'hôtel</option>

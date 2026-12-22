@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { PlaceSearch } from "./PlaceSearch";
 import { PROPERTY_TYPES } from "@/lib/propertyLabels";
 
@@ -43,7 +44,7 @@ export function LostSearch({ code, title, text, children }: { code?: string; tit
       <p className="mt-6 text-sm text-muted">
         <Link href="/" className="font-semibold text-brand">Accueil</Link>
         {" · "}
-        <a href="mailto:contact@centraloc.com" className="hover:text-brand">Nous écrire</a>
+        <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-brand">Nous écrire</a>
       </p>
     </main>
   );

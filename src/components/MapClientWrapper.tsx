@@ -42,32 +42,13 @@ export function MapClientWrapper({
     });
   }, []);
 
-  if (!L) return <div className="h-64 bg-gray-100 rounded-3xl animate-pulse" />;
+  if (!L) return <div className="h-64 bg-gray-100 rounded-2xl animate-pulse" />;
 
-  const redIcon = new L.Icon({
-    iconUrl:
-      "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png",
-    shadowUrl:
-      "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  });
-
-  const blueIcon = new L.Icon({
-    iconUrl:
-      "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png",
-    shadowUrl:
-      "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  });
+  const redIcon = L.divIcon({ html: '<div class="pin"></div>', className: "", iconSize: [28, 28], iconAnchor: [14, 34] });
+  const blueIcon = L.divIcon({ html: '<div class="pin-soft"></div>', className: "", iconSize: [14, 14], iconAnchor: [7, 7] });
 
   return (
-    <div className="h-64 sm:h-80 lg:h-[300px] rounded-3xl overflow-hidden shadow-sm border border-gray-200">
+    <div className="isolate h-64 sm:h-80 rounded-2xl overflow-hidden border border-gray-200">
       <MapContainer
         center={[latitude, longitude]}
         zoom={15}

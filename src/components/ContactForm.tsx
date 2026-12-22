@@ -13,7 +13,7 @@ interface ContactFormProps {
 
 export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
   const [success, setSuccess] = useState(false);
-  const [selectedCode, setSelectedCode] = useState("+225");
+  const [selectedCode, setSelectedCode] = useState("+229");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [guestName, setGuestName] = useState("");
@@ -33,6 +33,10 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
     e.preventDefault();
     if (!email && !phone) {
       toast.error("Veuillez renseigner au moins un email ou un téléphone.");
+      return;
+    }
+    if (checkIn && checkOut && checkOut <= checkIn) {
+      toast.error("La date de départ doit suivre la date d’arrivée.");
       return;
     }
     setIsSubmitting(true);
@@ -63,7 +67,7 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
       setGuestName("");
       setEmail("");
       setPhone("");
-      setSelectedCode("+225");
+      setSelectedCode("+229");
       setCheckIn("");
       setCheckOut("");
       setMessage("");
@@ -119,7 +123,7 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
         <select
           value={selectedCode}
           onChange={(e) => setSelectedCode(e.target.value)}
-          className="w-full h-10 rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-700 mb-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/20"
+          className="w-full h-10 rounded-full border border-gray-300 bg-white px-4 text-sm text-gray-700 mb-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand/20"
         >
           {countryCodes.map((c) => (
             <option key={c.code} value={c.code}>
@@ -141,7 +145,7 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
         <label className="block text-sm font-medium text-gray-700 mb-1">Période de séjour souhaitée</label>
         <div className="grid grid-cols-2 gap-2">
           <div><Input aria-label="Date d'arrivée" type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} placeholder="Arrivée" /></div>
-          <div><Input aria-label="Date de départ" type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} placeholder="Départ" /></div>
+          <div><Input aria-label="Date de départ" type="date" min={checkIn || undefined} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} placeholder="Départ" /></div>
         </div>
       </div>
 

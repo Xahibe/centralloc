@@ -22,7 +22,7 @@ export function Compare({ items }: { items: any[] }) {
       <table className="w-full min-w-[36rem] text-left text-sm">
         <thead>
           <tr className="border-b border-zinc-200">
-            <th className="p-3"><span className="sr-only">Critère</span></th>
+            <th className="sticky left-0 bg-white p-3"><span className="sr-only">Critère</span></th>
             {items.map((p) => (
               <th key={p.id} className="p-3 align-top"><Link href={`/property/${p.id}`} className="font-semibold text-brand">{p.title}</Link></th>
             ))}
@@ -31,7 +31,7 @@ export function Compare({ items }: { items: any[] }) {
         <tbody>
           {rows.map(([label, value]) => (
             <tr key={label} className="border-b border-zinc-100 last:border-0">
-              <th scope="row" className="p-3 font-medium text-muted">{label}</th>
+              <th scope="row" className="sticky left-0 bg-white p-3 font-medium text-muted">{label}</th>
               {items.map((p) => <td key={p.id} className="p-3">{value(p)}</td>)}
             </tr>
           ))}

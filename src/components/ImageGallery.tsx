@@ -14,7 +14,7 @@ export function ImageGallery({ images }: ImageGalleryProps) {
 
   if (!images.length) {
     return (
-      <div className="aspect-[16/9] bg-gray-100 rounded-2xl flex items-center justify-center">
+      <div className="aspect-[4/3] sm:aspect-[16/9] bg-gray-100 rounded-2xl flex items-center justify-center">
         <p className="text-gray-400">Aucune photo</p>
       </div>
     );
@@ -27,7 +27,7 @@ export function ImageGallery({ images }: ImageGalleryProps) {
   return (
     <div className="space-y-4">
       <div
-        className="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] rounded-2xl overflow-hidden bg-gray-100"
+        className="relative aspect-[4/3] sm:aspect-[16/9] rounded-2xl overflow-hidden bg-gray-100"
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           if (touchX.current === null || images.length < 2) return;
@@ -41,6 +41,7 @@ export function ImageGallery({ images }: ImageGalleryProps) {
           alt={images[current].alt}
           fill
           className="object-cover"
+          sizes="(max-width: 1024px) 100vw, 66vw"
           priority
         />
         {images.length > 1 && (
@@ -48,14 +49,14 @@ export function ImageGallery({ images }: ImageGalleryProps) {
             <button
               onClick={() => goTo(current - 1)}
               aria-label="Photo précédente"
-              className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow transition"
+              className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-3 shadow transition"
             >
               <ChevronLeft className="w-5 h-5 text-gray-700" />
             </button>
             <button
               onClick={() => goTo(current + 1)}
               aria-label="Photo suivante"
-              className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow transition"
+              className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-3 shadow transition"
             >
               <ChevronRight className="w-5 h-5 text-gray-700" />
             </button>

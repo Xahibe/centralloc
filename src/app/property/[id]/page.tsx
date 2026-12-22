@@ -12,6 +12,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { formatPrice } from "@/lib/utils";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { StateMessage } from "@/components/StateMessage";
+import { DayDistances } from "@/components/DayDistances";
 import { EntryCost, SanitaryLog, WhatsAppButton } from "@/components/PropertyExtras";
 import { PROPERTY_TYPES, AMENITY_LABELS } from "@/lib/propertyLabels";
 import Link from "next/link";
@@ -67,7 +68,7 @@ export default async function PropertyDetailPage({ params }: Props) {
         photos: { take: 1, orderBy: { order: "asc" } },
         agency: { select: { name: true } },
       },
-      take: 3,
+      take: 2,
     });
 
     // Incrémenter les vues
@@ -113,7 +114,7 @@ export default async function PropertyDetailPage({ params }: Props) {
   const baseUrl = process.env.NEXTAUTH_URL || "https://centralloc.vercel.app";
 
   return (
-    <main className="min-h-screen bg-white pb-24 lg:pb-0">
+    <main className="bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8">
         <div className="mb-3 flex items-center justify-between">
           <Link href="/search" className="inline-flex items-center gap-1 py-2 text-sm font-medium text-muted hover:text-brand">
@@ -121,12 +122,12 @@ export default async function PropertyDetailPage({ params }: Props) {
           </Link>
           <FavoriteButton propertyId={property.id} />
         </div>
-        <ImageGallery images={galleryImages} />
-        <div className="lg:grid lg:grid-cols-3 lg:gap-8 mt-6">
+        <div className="lg:grid lg:grid-cols-3 lg:gap-8">
           <div className="lg:col-span-2 min-w-0 space-y-8">
+            <ImageGallery images={galleryImages} />
             <div>
               <p className="text-sm font-semibold text-brand">{PROPERTY_TYPES[property.type] || property.type}</p>
-              <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-ink">{property.title}</h1>
+              <h1 className="mt-1 text-balance text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl">{property.title}</h1>
               <p className="mt-2 flex items-center gap-1 text-muted">
                 <MapPin className="h-4 w-4 flex-shrink-0" /> {property.location}
               </p>
@@ -186,6 +187,10 @@ export default async function PropertyDetailPage({ params }: Props) {
               </div>
             )}
 
+            {property.latitude != null && property.longitude != null && (
+              <DayDistances latitude={property.latitude} longitude={property.longitude} />
+            )}
+
             <SanitaryLog score={displayScore} comment={property.sanitaryComment} date={property.sanitaryControlDate} />
 
             <EntryCost rent={property.pricePerMonth} deposit={property.depositMonths} advance={property.advanceMonths} fee={property.agencyFee} />
@@ -226,7 +231,7 @@ export default async function PropertyDetailPage({ params }: Props) {
             {similarProperties.length > 0 && (
               <div>
                 <h2 className="text-xl font-semibold mb-4">Biens similaires</h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {similarProperties.map((p: any) => (
                     <PropertyCard key={p.id} property={p} />
                   ))}
@@ -269,7 +274,7 @@ export default async function PropertyDetailPage({ params }: Props) {
       </div>
 
       {/* Mobile : prix et contact toujours à portée de pouce */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-zinc-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div data-contact-bar className="lg:hidden fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-zinc-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <p className="min-w-0">
           <span className="block truncate text-lg font-bold text-ink">{formatPrice(property.pricePerMonth)}</span>
           <span className="text-xs text-muted">par mois</span>
