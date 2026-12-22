@@ -25,5 +25,8 @@ export const authOptions: NextAuthOptions = {
   ],
   session: { strategy: "jwt" },
   pages: { signIn: "/admin/login" },
-  secret: process.env.NEXTAUTH_SECRET || "temporary-build-secret",
+  // NextAuth lit `secret` à la requête (pas au build). Pas de fallback :
+  // si NEXTAUTH_SECRET est absent en runtime, NextAuth lèvera une erreur claire
+  // plutôt que de laisser passer un secret par défaut dangereux.
+  secret: process.env.NEXTAUTH_SECRET,
 };
