@@ -108,11 +108,15 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
                 size="sm"
                 variant="ghost"
                 onClick={async () => {
-                  await fetch(`/api/admin/leads/${l.id}`, {
+                  const res = await fetch(`/api/admin/leads/${l.id}`, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ status: "LOST" }),
                   });
+                  if (!res.ok) {
+                    toast.error("Échec.");
+                    return;
+                  }
                   setLeads(prev =>
                     prev.map(lead => (lead.id === l.id ? { ...lead, status: "LOST" } : lead))
                   );
