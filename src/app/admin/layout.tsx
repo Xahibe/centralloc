@@ -10,6 +10,9 @@ export default async function AdminLayout({
   const session = await getServerSession(authOptions);
   const email = session?.user?.email;
 
+  // Page de connexion : ni menu ni bandeau tant qu'il n'y a pas de session.
+  if (!session) return <>{children}</>;
+
   return (
     <div className="flex min-h-screen bg-neutral-50">
       <AdminSidebar />
