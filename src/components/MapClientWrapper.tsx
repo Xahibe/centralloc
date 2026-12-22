@@ -1,73 +1,26 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { MapPin } from "lucide-react";
+import { useNear } from "@/lib/useNear";
+import { isLite } from "@/lib/lite";
+import type { MarkerData } from "./PropertyMap";
 
-const MapContainer = dynamic(
-  () => import("react-leaflet").then((m) => m.MapContainer),
-  { ssr: false }
-);
-const TileLayer = dynamic(
-  () => import("react-leaflet").then((m) => m.TileLayer),
-  { ssr: false }
-);
-const Marker = dynamic(
-  () => import("react-leaflet").then((m) => m.Marker),
-  { ssr: false }
-);
+const PropertyMap = dynamic(() => import("./PropertyMap"), { ssr: false });
 
-interface MarkerData {
-  latitude: number;
-  longitude: number;
-  title: string;
-  price: number;
-}
-
-export function MapClientWrapper({
-  latitude,
-  longitude,
-  title,
-  similarMarkers = [],
-}: {
-  latitude: number;
-  longitude: number;
-  title: string;
-  similarMarkers?: MarkerData[];
-}) {
-  const [L, setL] = useState<any>(null);
-
-  useEffect(() => {
-    import("leaflet").then((leaflet) => {
-      setL(leaflet);
-    });
-  }, []);
-
-  if (!L) return <div className="h-64 bg-gray-100 rounded-2xl animate-pulse" />;
-
-  const redIcon = L.divIcon({ html: '<div class="pin"></div>', className: "", iconSize: [28, 28], iconAnchor: [14, 34] });
-  const blueIcon = L.divIcon({ html: '<div class="pin-soft"></div>', className: "", iconSize: [14, 14], iconAnchor: [7, 7] });
-
+/** La carte est la partie la plus lourde de la fiche : elle attend d'être approchée, ou touchée en version légère. */
+export function MapClientWrapper(props: { latitude: number; longitude: number; similarMarkers?: MarkerData[] }) {
+  const [ref, near] = useNear<HTMLDivElement>();
+  const [asked, setAsked] = useState(false);
+  const show = asked || (near && !isLite());
   return (
-    <div className="isolate h-64 sm:h-80 rounded-2xl overflow-hidden border border-gray-200">
-      <MapContainer
-        center={[latitude, longitude]}
-        zoom={15}
-        scrollWheelZoom={false}
-        className="h-full w-full"
-      >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        <Marker position={[latitude, longitude]} icon={redIcon} />
-        {similarMarkers.map((m, idx) => (
-          <Marker
-            key={idx}
-            position={[m.latitude, m.longitude]}
-            icon={blueIcon}
-          />
-        ))}
-      </MapContainer>
+    <div ref={ref} className="isolate flex h-64 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-surface sm:h-80">
+      {show ? <PropertyMap {...props} /> : (
+        <button type="button" onClick={() => setAsked(true)} className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-white">
+          <MapPin className="h-4 w-4" /> Afficher la carte
+        </button>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { Calendar } from "@/components/ui/calendar";
-import { fr } from "date-fns/locale";
+import { fr } from "date-fns/locale/fr";
 
 interface AvailabilityCalendarProps {
   unavailableDates: Date[];

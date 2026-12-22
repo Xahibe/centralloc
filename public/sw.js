@@ -1,15 +1,7 @@
-const CACHE_STATIC = "centralloc-static-v2";
-const CACHE_DYNAMIC = "centralloc-dynamic-v2";
+const CACHE_STATIC = "centralloc-static-v3";
+const CACHE_DYNAMIC = "centralloc-dynamic-v3";
 
-const STATIC_ASSETS = [
-  "/",
-  "/search",
-  "/nearby",
-  "/offline",
-  "/manifest.json",
-  "/logo.svg",
-  "/no-photo.svg",
-];
+const STATIC_ASSETS = ["/offline.html", "/logo.svg", "/no-photo.svg"];
 
 // Installation : mise en cache des assets statiques
 self.addEventListener("install", (event) => {
@@ -56,19 +48,24 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Pour les autres ressources : Cache First
-  event.respondWith(cacheFirst(event.request));
+  // Fichiers du site, dont le nom change à chaque version : gardés sur le téléphone.
+  // Le reste (données de page, photos) passe par le réseau pour ne jamais être périmé.
+  if (url.pathname.startsWith("/_next/static/") || STATIC_ASSETS.includes(url.pathname)) {
+    event.respondWith(cacheFirst(event.request));
+  }
 });
 
 async function networkFirst(request) {
   try {
     const response = await fetch(request);
-    const cache = await caches.open(CACHE_DYNAMIC);
-    cache.put(request, response.clone());
+    if (response.ok) {
+      const cache = await caches.open(CACHE_DYNAMIC);
+      cache.put(request, response.clone());
+    }
     return response;
   } catch (error) {
     const cached = await caches.match(request);
-    return cached || caches.match("/offline");
+    return cached || caches.match("/offline.html");
   }
 }
 
@@ -77,8 +74,10 @@ async function cacheFirst(request) {
   if (cached) return cached;
   try {
     const response = await fetch(request);
-    const cache = await caches.open(CACHE_STATIC);
-    cache.put(request, response.clone());
+    if (response.ok) {
+      const cache = await caches.open(CACHE_STATIC);
+      cache.put(request, response.clone());
+    }
     return response;
   } catch (error) {
     return new Response("", { status: 408 });

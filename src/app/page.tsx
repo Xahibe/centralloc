@@ -68,7 +68,7 @@ export default async function HomePage() {
           <ul className="rule">
             {areas.map((a) => (
               <li key={a.location} className="reveal">
-                <Link href={`/search?location=${encodeURIComponent(a.location)}&view=map`} className="group flex items-center gap-4 border-b border-zinc-300 py-4 transition-[padding] hover:pl-4 hover:text-brand motion-reduce:transition-none sm:py-5">
+                <Link prefetch={false} href={`/search?location=${encodeURIComponent(a.location)}&view=map`} className="group flex items-center gap-4 border-b border-zinc-300 py-4 transition-[padding] hover:pl-4 hover:text-brand motion-reduce:transition-none sm:py-5">
                   <span className="min-w-0 flex-1 text-2xl font-bold tracking-tight sm:text-4xl">{a.location}</span>
                   <span className="flex-shrink-0 text-sm text-muted sm:text-base">{a._count._all} bien{a._count._all > 1 ? "s" : ""}</span>
                   <ArrowUpRight className="h-6 w-6 flex-shrink-0 sm:h-8 sm:w-8" aria-hidden />

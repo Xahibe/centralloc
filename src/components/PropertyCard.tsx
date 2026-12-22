@@ -28,6 +28,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
 
   return (
     <Link
+      prefetch={false}
       href={`/property/${property.id}`}
       className="group flex h-full flex-col bg-white rounded-2xl overflow-hidden border border-zinc-200 hover:shadow-md transition-shadow duration-200 relative"
     >

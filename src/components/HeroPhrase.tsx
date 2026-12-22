@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
+import { isLite } from "@/lib/lite";
 
 const TAGS = [
   { label: "Mon école", start: "École ", pos: "left-8 top-[14%] -rotate-6" },
@@ -18,7 +19,7 @@ const EXAMPLES = ["mon école", "mon bureau", "le marché", "la plage"];
 function useTypedExample(stop: boolean) {
   const [text, setText] = useState(EXAMPLES[0]);
   useEffect(() => {
-    if (stop || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (stop || isLite() || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setText(EXAMPLES[0]);
       return;
     }
@@ -28,6 +29,7 @@ function useTypedExample(stop: boolean) {
       if (size === 0) { dir = 1; word = (word + 1) % EXAMPLES.length; }
       setText(EXAMPLES[word].slice(0, size) + "|");
       const full = dir === 1 && size === EXAMPLES[word].length;
+      if (full && word === 0) return setText(EXAMPLES[0]); // un seul tour : rien ne tourne ensuite
       if (full) dir = -1;
       timer = setTimeout(step, full ? 2200 : dir === 1 ? 85 : 40);
     }, 2200);
@@ -53,7 +55,7 @@ export function HeroPhrase() {
     <div className="relative mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8">
       {/* Cercles de distance : au repos ils respirent, à l'envoi ils partent du lieu. */}
       <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden className={`hero-rings pointer-events-none absolute left-1/2 top-1/2 h-[70rem] w-[70rem] -translate-x-1/2 -translate-y-1/2 text-white ${going ? "is-going" : ""}`}>
-        {[12, 22, 32, 42].map((r, i) => <circle key={r} cx="50" cy="50" r={r} strokeWidth="0.12" style={{ animationDelay: going ? `${i * 60}ms` : `${i * -1.5}s` }} />)}
+        {[12, 22, 32, 42].map((r, i) => <circle key={r} cx="50" cy="50" r={r} strokeWidth="0.12" style={{ animationDelay: going ? `${i * 60}ms` : undefined }} />)}
       </svg>
       {TAGS.map((t, i) => (
         <button key={t.label} type="button" onClick={() => pick(t.start)} className={`tag-float absolute z-10 hidden items-center gap-1.5 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-lg hover:bg-[#FFEDD5] xl:inline-flex ${t.pos}`} style={{ animationDelay: `${i * -1.3}s` }}>

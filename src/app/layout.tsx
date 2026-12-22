@@ -3,7 +3,8 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 // @ts-ignore
 import "./globals.css";
 import { Providers } from "./providers";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { LITE_SCRIPT, liteFromHeaders } from "@/lib/lite";
 import { EcoProvider } from "@/components/Eco";
 import { Footer } from "@/components/Footer";
 import { ConditionalHeader } from "@/components/ConditionalHeader";
@@ -47,11 +48,15 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const lite = liteFromHeaders(cookies().get("eco")?.value, (name) => headers().get(name));
   return (
-    <html lang="fr" className={jakarta.variable}>
+    <html lang="fr" className={jakarta.variable} data-lite={lite ? "" : undefined} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LITE_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-white font-sans text-ink antialiased flex flex-col">
         <Providers>
-          <EcoProvider eco={cookies().get("eco")?.value === "1"}>
+          <EcoProvider eco={lite}>
             <ConditionalHeader />
             <div className="flex-1">{children}</div>
             <Footer />

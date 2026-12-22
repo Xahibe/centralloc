@@ -24,7 +24,7 @@ export function Footer() {
     <div>
       <h3 className="mb-3 text-sm text-white/70">{title}</h3>
       <ul className="space-y-1 font-semibold">
-        {links.map(([label, href]) => <li key={href}><Link href={href} className="inline-block py-1 hover:underline">{label}</Link></li>)}
+        {links.map(([label, href]) => <li key={href}><Link prefetch={false} href={href} className="inline-block py-1 hover:underline">{label}</Link></li>)}
       </ul>
     </div>
   );

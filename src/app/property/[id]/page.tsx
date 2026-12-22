@@ -4,7 +4,8 @@ import { ImageGallery } from "@/components/ImageGallery";
 import { SanitaryBadge } from "@/components/SanitaryBadge";
 import { AgencyInfo } from "@/components/AgencyInfo";
 import { ContactForm } from "@/components/ContactForm";
-import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
+import { LazyCalendar } from "@/components/LazyCalendar";
+import { Toasts } from "@/components/Toasts";
 import { ReviewList } from "@/components/ReviewList";
 import { PropertyCard } from "@/components/PropertyCard";
 import { MapClientWrapper } from "@/components/MapClientWrapper";
@@ -115,6 +116,7 @@ export default async function PropertyDetailPage({ params }: Props) {
 
   return (
     <main className="bg-white">
+      <Toasts />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8">
         <div className="mb-3 flex items-center justify-between">
           <Link href="/search" className="inline-flex items-center gap-1 py-2 text-sm font-medium text-muted hover:text-brand">
@@ -199,7 +201,7 @@ export default async function PropertyDetailPage({ params }: Props) {
             <div>
               <h2 className="text-xl font-semibold mb-4">Disponibilités</h2>
               <p className="text-sm text-muted mb-3">Confirmez vos dates avec l’agence avant tout engagement.</p>
-              <AvailabilityCalendar unavailableDates={unavailableDates} />
+              <LazyCalendar unavailableDates={unavailableDates} />
             </div>
 
             {/* Carte */}
@@ -209,7 +211,6 @@ export default async function PropertyDetailPage({ params }: Props) {
                 <MapClientWrapper
                   latitude={property.latitude}
                   longitude={property.longitude}
-                  title={property.title}
                   similarMarkers={similarProperties
                     .filter((p: any) => p.latitude && p.longitude)
                     .map((p: any) => ({

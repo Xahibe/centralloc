@@ -1,3 +1,4 @@
+import { Toasts } from "@/components/Toasts";
 import { AdminSidebar } from "@/components/AdminSidebar";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -15,6 +16,7 @@ export default async function AdminLayout({
 
   return (
     <div className="lg:flex min-h-screen bg-neutral-50">
+      <Toasts />
       <AdminSidebar />
       <main className="flex-1 min-w-0">
         {email && (
