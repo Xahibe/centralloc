@@ -1,8 +1,5 @@
 import { PageHeader } from "@/components/admin/PageHeader";
-import dynamicImport from "next/dynamic";
-
-// Leaflet a besoin du navigateur : pas de rendu côté serveur.
-const MapAdmin = dynamicImport(() => import("./MapAdmin").then((m) => m.MapAdmin), { ssr: false });
+import { MapAdmin } from "./MapAdminLoader";
 
 export const dynamic = "force-dynamic";
 
