@@ -1,8 +1,7 @@
 import { PropertyCard } from "@/components/PropertyCard";
-import { SearchFilters } from "@/components/SearchFilters";
 import { PropertyCardSkeleton } from "@/components/LoadingSkeleton";
 import { SortSelect } from "@/components/SortSelect";
-import { FilterChips } from "@/components/FilterChips";
+import { SearchPanel } from "@/components/SearchPanel";
 import { ResultsMap } from "@/components/ResultsMap";
 import { formatPrice } from "@/lib/utils";
 import { StateMessage } from "@/components/StateMessage";
@@ -93,9 +92,9 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
                 {points.length === 0 ? "Aucun de ces biens n’est encore placé sur la carte." : `${points.length} bien${points.length > 1 ? "s" : ""} sur la carte${total > limit ? ` (les ${limit} premiers résultats)` : ""}.`}
               </p>
             )}
-            <div className={mapView ? "grid gap-4 xl:grid-cols-2" : ""}>
-              {mapView && points.length > 0 && <div className="xl:sticky xl:top-24 xl:order-2 xl:self-start"><ResultsMap points={points} /></div>}
-              <div className={`grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 ${mapView ? "xl:grid-cols-1" : "xl:grid-cols-3"}`}>
+            <div className={mapView ? "grid gap-6 lg:grid-cols-2" : ""}>
+              {mapView && points.length > 0 && <div className="lg:sticky lg:top-24 lg:order-2 lg:self-start"><ResultsMap points={points} /></div>}
+              <div className={`grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 ${mapView ? "lg:grid-cols-1 xl:grid-cols-2" : "lg:grid-cols-3"}`}>
                 {properties.map((property: any) => (
                   <PropertyCard key={property.id} property={property} />
                 ))}
@@ -132,15 +131,15 @@ export default function SearchPage({ searchParams }: { searchParams: SearchParam
   return (
     <main className="min-h-[60vh]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-ink mb-4">Explorer les biens</h1>
-        <FilterChips params={searchParams as any} />
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
-          <aside className="w-full lg:w-72 flex-shrink-0"><div className="lg:sticky lg:top-24"><Suspense><SearchFilters /></Suspense></div></aside>
-          <div className="flex-1 min-w-0">
-            <Suspense key={JSON.stringify(searchParams)} fallback={<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">{[...Array(6)].map((_, i) => <PropertyCardSkeleton key={i} />)}</div>}>
-              <SearchResults searchParams={searchParams} />
-            </Suspense>
-          </div>
+        <div className="mb-6 flex flex-col gap-3 pt-2 lg:mb-8 lg:flex-row lg:items-end lg:justify-between">
+          <h1 className="text-[clamp(2.75rem,12vw,6.5rem)] font-extrabold leading-[0.95] tracking-[-0.045em] text-ink">Explorer</h1>
+          <p className="max-w-sm text-muted lg:pb-3">Fixez votre budget, choisissez un type de bien, puis passez de la liste à la carte.</p>
+        </div>
+        <Suspense><SearchPanel /></Suspense>
+        <div className="mt-8">
+          <Suspense key={JSON.stringify(searchParams)} fallback={<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">{[...Array(6)].map((_, i) => <PropertyCardSkeleton key={i} />)}</div>}>
+            <SearchResults searchParams={searchParams} />
+          </Suspense>
         </div>
       </div>
     </main>

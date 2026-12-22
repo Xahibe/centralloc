@@ -49,3 +49,16 @@ body {
   border: 2px solid #fff;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
 }
+
+/* Étiquettes de lieux qui flottent autour du titre de l'accueil. */
+@keyframes tag-float {
+  50% { translate: 0 -10px; }
+}
+.tag-float { animation: tag-float 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .tag-float { animation: none; }
+}
+
+/* Plus Jakarta Sans a des espaces étroites : on les rouvre, surtout dans les grands titres serrés. */
+body { word-spacing: 0.06em; }
+h1, h2 { word-spacing: 0.12em; }

@@ -1,7 +1,8 @@
-import { HeroSearch } from "@/components/HeroSearch";
+import { HeroPhrase } from "@/components/HeroPhrase";
+import { TypeCards } from "@/components/TypeCards";
 import { PropertyCard } from "@/components/PropertyCard";
 import Link from "next/link";
-import { MapPin, ShieldCheck, Images } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -49,39 +50,28 @@ export default async function HomePage() {
     featuredProperties.length === 0 && popularProperties.length === 0;
 
   const promises = [
-    { icon: Images, title: "Des photos sur chaque fiche", text: "Voyez le bien avant de vous déplacer." },
-    { icon: ShieldCheck, title: "Une note sanitaire", text: "Chaque fiche affiche une note sur 5 pour l'état sanitaire." },
-    { icon: MapPin, title: "Autour de vous", text: "Repérez sur la carte les biens proches de vous." },
+    { title: "Des photos sur chaque fiche", text: "Voyez le bien avant de vous déplacer." },
+    { title: "Une note sanitaire", text: "Chaque fiche affiche une note sur 5 pour l'état sanitaire." },
+    { title: "Vos distances", text: "Indiquez jusqu’à trois lieux : chaque bien affiche sa distance à vol d’oiseau." },
   ];
 
   return (
     <main>
-      <section className="relative z-20 bg-[#2A1208] text-white">
-        {/* Plan de quartier stylisé, dessiné en CSS : aucune image à télécharger. */}
-        <div aria-hidden className="absolute inset-0 overflow-hidden"><div className="absolute inset-0 opacity-20" style={{ backgroundImage: "linear-gradient(#fdba74 1px, transparent 1px), linear-gradient(90deg, #fdba74 1px, transparent 1px)", backgroundSize: "56px 56px", transform: "rotate(-8deg) scale(1.3)" }} /></div>
-        <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:py-16 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:px-8">
-          <div>
-            <h1 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl xl:text-5xl xl:leading-[1.15]">
-              Logez près de ce qui fait <span className="text-orange-300">votre journée</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-base text-orange-50/90 md:text-lg">
-              Indiquez un lieu que vous connaissez. CentralLoc affiche les biens autour, avec leur distance et leur note sanitaire.
-            </p>
-          </div>
-          <HeroSearch />
-        </div>
+      <section className="overflow-hidden bg-ink text-white">
+        <HeroPhrase />
+        <TypeCards />
       </section>
 
       {areas.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-          <h2 className="mb-4 text-2xl font-bold">Explorer par localité</h2>
-          <ul className="flex gap-3 overflow-x-auto pb-2">
+        <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8 lg:pt-20">
+          <h2 className="mb-6 text-4xl font-extrabold tracking-[-0.03em] sm:text-6xl">Où cherchez-vous ?</h2>
+          <ul className="border-t-2 border-ink">
             {areas.map((a) => (
-              <li key={a.location} className="flex-shrink-0">
-                <Link href={`/search?location=${encodeURIComponent(a.location)}&view=map`} className="block min-w-44 rounded-2xl border border-zinc-200 p-4 hover:border-brand">
-                  <MapPin className="mb-2 h-5 w-5 text-brand" />
-                  <span className="block font-semibold text-ink">{a.location}</span>
-                  <span className="text-sm text-muted">{a._count._all} bien{a._count._all > 1 ? "s" : ""}</span>
+              <li key={a.location}>
+                <Link href={`/search?location=${encodeURIComponent(a.location)}&view=map`} className="group flex items-center gap-4 border-b border-zinc-300 py-4 transition-[padding] hover:pl-4 hover:text-brand motion-reduce:transition-none sm:py-5">
+                  <span className="min-w-0 flex-1 text-2xl font-bold tracking-tight sm:text-4xl">{a.location}</span>
+                  <span className="flex-shrink-0 text-sm text-muted sm:text-base">{a._count._all} bien{a._count._all > 1 ? "s" : ""}</span>
+                  <ArrowUpRight className="h-6 w-6 flex-shrink-0 sm:h-8 sm:w-8" aria-hidden />
                 </Link>
               </li>
             ))}
@@ -107,7 +97,7 @@ export default async function HomePage() {
         <>
           {featuredProperties.length > 0 && (
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-              <h2 className="text-2xl font-bold mb-6">{featuredProperties.length < 6 ? "Nos biens" : "Derniers ajouts"}</h2>
+              <h2 className="mb-6 text-4xl font-extrabold tracking-[-0.03em] sm:text-6xl">{featuredProperties.length < 6 ? "Nos biens" : "Derniers ajouts"}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {featuredProperties.map((property: any) => (
                   <PropertyCard key={property.id} property={property} />
@@ -117,7 +107,7 @@ export default async function HomePage() {
           )}
           {featuredProperties.length >= 6 && popularProperties.length > 0 && (
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-              <h2 className="text-2xl font-bold mb-6">Les plus consultés</h2>
+              <h2 className="mb-6 text-4xl font-extrabold tracking-[-0.03em] sm:text-6xl">Les plus consultés</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {popularProperties.map((property: any) => (
                   <PropertyCard key={property.id} property={property} />
@@ -128,16 +118,19 @@ export default async function HomePage() {
         </>
       )}
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {promises.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-2xl border border-zinc-200 p-6">
-              <Icon className="w-6 h-6 text-brand mb-3" />
-              <h3 className="font-bold mb-1">{title}</h3>
-              <p className="text-muted text-sm">{text}</p>
-            </div>
+      <section className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-20">
+        <h2 className="text-balance text-4xl font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-6xl">Tout voir avant de se <span className="text-brand">déplacer</span>.</h2>
+        <ol className="border-t-2 border-ink">
+          {promises.map(({ title, text }, i) => (
+            <li key={title} className="flex gap-5 border-b border-zinc-300 py-5">
+              <span className="w-8 flex-shrink-0 text-sm font-bold text-brand">0{i + 1}</span>
+              <div>
+                <h3 className="text-xl font-bold">{title}</h3>
+                <p className="mt-1 text-muted">{text}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
     </main>

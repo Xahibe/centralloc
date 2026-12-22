@@ -1,155 +1,173 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import { PlaceSearch } from "@/components/PlaceSearch";
+import { useEffect, useMemo, useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { PropertyCard } from "@/components/PropertyCard";
 import { PropertyCardSkeleton } from "@/components/LoadingSkeleton";
-import { MapPin, AlertCircle, SearchX, Navigation } from "lucide-react";
+import { AlertCircle, ArrowRight, LocateFixed, SearchX, X } from "lucide-react";
 import { StateMessage } from "@/components/StateMessage";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { haversine, formatDistance } from "@/lib/geo";
+import { getDay, saveDay, type DayPlace } from "@/lib/day";
+
+const MAX = 3;
+const cache = new Map<string, DayPlace>();
+
+async function locate(name: string): Promise<DayPlace> {
+  const hit = cache.get(name);
+  if (hit) return hit;
+  const res = await fetch(`/api/geocode?q=${encodeURIComponent(name)}`);
+  if (!res.ok) throw new Error(res.status === 404 ? `« ${name} » est introuvable. Ajoutez la ville, par exemple « marché Dantokpa, Cotonou ».` : "La recherche de lieux est momentanément indisponible.");
+  const { lat, lng } = await res.json();
+  const place = { name, lat, lng };
+  cache.set(name, place);
+  return place;
+}
 
 export default function NearbyPage() {
   return (
     <Suspense>
-      <Nearby />
+      <Day />
     </Suspense>
   );
 }
 
-function Nearby() {
-  const place = useSearchParams().get("place");
-  const [placeLabel, setPlaceLabel] = useState("");
-  const [properties, setProperties] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [locating, setLocating] = useState(false);
-  const [error, setError] = useState("");
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+function Day() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const names = useMemo(() => Array.from(new Set(params.getAll("place").map((n) => n.trim()).filter(Boolean))).slice(0, MAX), [params]);
+  const [places, setPlaces] = useState<DayPlace[]>([]);
+  const [results, setResults] = useState<any[] | null>(null);
   const [radius, setRadius] = useState(5000);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [text, setText] = useState("");
 
-  const fetchNearby = async (lat: number, lng: number, rad: number) => {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch(`/api/properties/nearby?lat=${lat}&lng=${lng}&radius=${rad}`);
-      if (!res.ok) throw new Error("Erreur réseau");
-      const data = await res.json();
-      setProperties(data);
-    } catch (err) {
-      setError("Impossible de charger les biens à proximité.");
-    } finally {
-      setLoading(false);
+  const go = (list: string[]) => router.push(`/nearby${list.length ? `?${list.map((n) => `place=${encodeURIComponent(n)}`).join("&")}` : ""}`);
+
+  // Sans lieu dans l'adresse, on reprend ceux gardés sur l'appareil.
+  useEffect(() => {
+    if (names.length) return;
+    const saved = getDay();
+    setPlaces([]);
+    setResults(null);
+    if (saved.length) {
+      saved.forEach((p) => cache.set(p.name, p));
+      router.replace(`/nearby?${saved.map((p) => `place=${encodeURIComponent(p.name)}`).join("&")}`);
     }
-  };
-
- useEffect(() => {
-    if (!place) return;
-    let cancelled = false;
-    setError("");
-    setLocating(true);
-    fetch(`/api/geocode?q=${encodeURIComponent(place)}`)
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) throw new Error(res.status === 404 ? "Ce lieu est introuvable. Ajoutez la ville, par exemple « marché Dantokpa, Cotonou »." : "La recherche de lieux est momentanément indisponible.");
-        if (cancelled) return;
-        setPlaceLabel(data.label);
-        setCoords({ lat: data.lat, lng: data.lng });
-        fetchNearby(data.lat, data.lng, radius);
-      })
-      .catch((e) => !cancelled && setError(e.message))
-      .finally(() => !cancelled && setLocating(false));
-    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [place]);
+  }, [names]);
 
- const getLocation = () => {
-  if (!navigator.geolocation) {
-    setError("La géolocalisation n'est pas supportée.");
-    return;
-  }
-  setError("");
-  setPlaceLabel("");
-  setLocating(true);
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      setLocating(false);
-      const newCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      setCoords(newCoords);
-      fetchNearby(newCoords.lat, newCoords.lng, radius);
-    },
-    (err) => {
-      setLocating(false);
-      switch (err.code) {
-        case err.PERMISSION_DENIED:
-          setError("Vous avez refusé la géolocalisation. Veuillez l'autoriser dans les paramètres de votre navigateur.");
-          break;
-        case err.POSITION_UNAVAILABLE:
-          setError("Position indisponible. Vérifiez votre connexion ou votre module GPS.");
-          break;
-        case err.TIMEOUT:
-          setError("Temps d'attente dépassé. Réessayez.");
-          break;
-        default:
-          setError("Impossible d'obtenir votre position.");
+  useEffect(() => {
+    if (!names.length) return;
+    let stop = false;
+    (async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const found: DayPlace[] = [];
+        for (const n of names) found.push(await locate(n)); // un par un : règle d'usage de Nominatim
+        if (stop) return;
+        setPlaces(found);
+        saveDay(found);
+        const res = await fetch(`/api/properties/nearby?lat=${found[0].lat}&lng=${found[0].lng}&radius=${radius}`);
+        if (!res.ok) throw new Error("Les biens ne se chargent pas. Réessayez dans quelques instants.");
+        const data: any[] = await res.json();
+        const total = (p: any) => found.reduce((t, d) => t + haversine(d.lat, d.lng, p.latitude, p.longitude), 0);
+        if (!stop) setResults(data.sort((a, b) => total(a) - total(b)));
+      } catch (e: any) {
+        if (!stop) { setResults(null); setError(e.message); }
+      } finally {
+        if (!stop) setLoading(false);
       }
-    },
-    { timeout: 15000 }
-  );
-};
+    })();
+    return () => { stop = true; };
+  }, [names, radius]);
+
+  const usePosition = () => {
+    setError("");
+    if (!navigator.geolocation) return setError("Votre navigateur ne donne pas la position.");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        cache.set("Ma position", { name: "Ma position", lat: pos.coords.latitude, lng: pos.coords.longitude });
+        go([...names.filter((n) => n !== "Ma position"), "Ma position"].slice(-MAX));
+      },
+      (e) => setError(e.code === e.PERMISSION_DENIED ? "La position est refusée. Autorisez-la dans votre navigateur ou tapez un lieu." : "Position indisponible. Tapez plutôt un lieu."),
+      { timeout: 15000 }
+    );
+  };
 
   return (
     <main className="min-h-[60vh]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-ink">Biens autour d’un lieu</h1>
-        <p className="mt-1 mb-5 text-sm text-muted">Partez d’un lieu de votre quotidien ou de votre position. Les distances sont à vol d’oiseau.</p>
-        <div className="mb-4 max-w-xl"><PlaceSearch /></div>
-        {placeLabel && <p className="mb-4 text-sm text-ink">Autour de : <strong>{placeLabel}</strong></p>}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
-          <Button onClick={getLocation} disabled={loading || locating} size="lg">
-            <MapPin className="w-4 h-4 mr-2" />
-            {locating ? "Localisation…" : coords ? "Actualiser ma position" : "Utiliser ma position"}
-          </Button>
-          <div className="flex items-center gap-2 overflow-x-auto text-sm text-muted" role="group" aria-label="Rayon de recherche">
-            <span className="flex-shrink-0">Rayon</span>
-            {[1000, 5000, 10000, 20000].map((r) => (
-              <button
-                key={r}
-                aria-pressed={radius === r}
-                onClick={() => {
-                  setRadius(r);
-                  if (coords) fetchNearby(coords.lat, coords.lng, r);
-                }}
-                className={`h-10 flex-shrink-0 px-4 rounded-full border ${radius === r ? "bg-brand text-white border-brand" : "bg-white border-gray-300 text-ink"}`}
-              >
-                {r / 1000} km
-              </button>
-            ))}
+      <section className="bg-ink text-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-16">
+          <div className="min-w-0">
+            <h1 className="text-[clamp(3rem,13vw,7rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">Ma journée</h1>
+            <p className="mt-4 max-w-md text-base text-white/80 sm:text-lg">Indiquez jusqu’à trois lieux où vous allez souvent. Les biens les plus proches de l’ensemble passent en premier.</p>
+          </div>
+          <div className="min-w-0">
+            <ol className="border-t-2 border-white">
+              {Array.from({ length: MAX }).map((_, i) => {
+                const name = names[i];
+                return (
+                  <li key={i} className="flex min-h-16 items-center gap-4 border-b border-white/30 py-2">
+                    <span className="w-7 flex-shrink-0 text-sm font-bold text-[#FFEDD5]">0{i + 1}</span>
+                    {name ? (
+                      <>
+                        <span className="min-w-0 flex-1 break-words text-xl font-bold sm:text-2xl">{name}</span>
+                        <button type="button" aria-label={`Retirer ${name}`} onClick={() => { const rest = names.filter((n) => n !== name); if (!rest.length) saveDay([]); go(rest); }} className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full hover:bg-white/15"><X className="h-5 w-5" /></button>
+                      </>
+                    ) : i === names.length ? (
+                      <form onSubmit={(e) => { e.preventDefault(); const n = text.trim(); if (n.length < 3) return; setText(""); go([...names, n]); }} className="flex min-w-0 flex-1 items-center gap-3">
+                        <input value={text} onChange={(e) => setText(e.target.value)} aria-label={`Lieu ${i + 1}`} placeholder={["Mon école, Cotonou", "Mon bureau", "Le marché"][i]} className="min-w-0 flex-1 bg-transparent text-xl font-bold outline-none placeholder:text-white/50 sm:text-2xl" />
+                        <button type="submit" aria-label="Ajouter ce lieu" className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-brand hover:bg-brand-dark"><ArrowRight className="h-5 w-5" /></button>
+                      </form>
+                    ) : (
+                      <span className="text-xl font-bold text-white/50 sm:text-2xl">{["", "Un deuxième lieu", "Un troisième lieu"][i]}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+            {!names.includes("Ma position") && (
+              <button type="button" onClick={usePosition} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"><LocateFixed className="h-4 w-4" /> Partir de ma position</button>
+            )}
           </div>
         </div>
+      </section>
 
-        {error ? (
-          <StateMessage icon={AlertCircle} title="Recherche à proximité impossible" text={error}>
-            <Link href="/search" className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white">Chercher par ville</Link>
-          </StateMessage>
-        ) : loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[...Array(6)].map((_, i) => <PropertyCardSkeleton key={i} />)}
-          </div>
-        ) : properties.length > 0 ? (
-          <>
-            <p className="text-muted text-sm mb-4" aria-live="polite">
-              <strong className="text-ink">{properties.length}</strong> bien{properties.length > 1 ? "s" : ""} à moins de {radius / 1000} km
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {names.length > 0 && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <p className="text-sm text-muted" aria-live="polite">
+              {loading ? "Recherche en cours…" : results ? <><strong className="text-ink">{results.length}</strong> bien{results.length > 1 ? "s" : ""} à moins de {radius / 1000} km de « {names[0]} ». Distances à vol d’oiseau.</> : null}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {properties.map((p) => <PropertyCard key={p.id} property={p} />)}
+            <div role="group" aria-label="Rayon autour du premier lieu" className="flex gap-1 rounded-full bg-surface p-1">
+              {[1000, 5000, 10000, 20000].map((r) => (
+                <button key={r} type="button" aria-pressed={radius === r} onClick={() => setRadius(r)} className={`h-10 rounded-full px-3 text-sm font-semibold sm:px-4 ${radius === r ? "bg-ink text-white" : "text-ink"}`}>{r / 1000} km</button>
+              ))}
             </div>
-          </>
-        ) : coords ? (
-          <StateMessage icon={SearchX} title={`Aucun bien à moins de ${radius / 1000} km`} text="Essayez un rayon plus large." />
-        ) : (
-          <StateMessage icon={Navigation} title="Voyez ce qui est proche de vous" text="Touchez « Utiliser ma position » puis acceptez la demande de votre navigateur." />
+          </div>
         )}
+        {error ? (
+          <StateMessage icon={AlertCircle} title="Recherche impossible" text={error} />
+        ) : loading ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">{[...Array(3)].map((_, i) => <PropertyCardSkeleton key={i} />)}</div>
+        ) : results && results.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {results.map((p) => (
+              <div key={p.id} className="flex flex-col">
+                <PropertyCard property={{ ...p, distance: undefined }} />
+                <ul className="mt-2 space-y-1 px-1 text-sm">
+                  {places.map((d) => (
+                    <li key={d.name} className="flex justify-between gap-3"><span className="min-w-0 truncate text-muted">{d.name}</span><strong className="flex-shrink-0 text-ink">{formatDistance(haversine(d.lat, d.lng, p.latitude, p.longitude))}</strong></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ) : results ? (
+          <StateMessage icon={SearchX} title={`Aucun bien à moins de ${radius / 1000} km`} text="Essayez un rayon plus large ou un autre premier lieu." />
+        ) : null}
       </div>
     </main>
   );

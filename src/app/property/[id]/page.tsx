@@ -12,6 +12,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { formatPrice } from "@/lib/utils";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { StateMessage } from "@/components/StateMessage";
+import { DayDistances } from "@/components/DayDistances";
 import { EntryCost, SanitaryLog, WhatsAppButton } from "@/components/PropertyExtras";
 import { PROPERTY_TYPES, AMENITY_LABELS } from "@/lib/propertyLabels";
 import Link from "next/link";
@@ -126,7 +127,7 @@ export default async function PropertyDetailPage({ params }: Props) {
             <ImageGallery images={galleryImages} />
             <div>
               <p className="text-sm font-semibold text-brand">{PROPERTY_TYPES[property.type] || property.type}</p>
-              <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-ink">{property.title}</h1>
+              <h1 className="mt-1 text-balance text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl">{property.title}</h1>
               <p className="mt-2 flex items-center gap-1 text-muted">
                 <MapPin className="h-4 w-4 flex-shrink-0" /> {property.location}
               </p>
@@ -184,6 +185,10 @@ export default async function PropertyDetailPage({ params }: Props) {
                   ))}
                 </ul>
               </div>
+            )}
+
+            {property.latitude != null && property.longitude != null && (
+              <DayDistances latitude={property.latitude} longitude={property.longitude} />
             )}
 
             <SanitaryLog score={displayScore} comment={property.sanitaryComment} date={property.sanitaryControlDate} />

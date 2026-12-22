@@ -10,7 +10,9 @@ export function formatPrice(amount: number, currency = "XOF") {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
-  }).format(amount);
+  })
+    .format(amount)
+    .replace(/\u202f/g, "\u00a0"); // espace fine absente de la police
 }
 
 /**
