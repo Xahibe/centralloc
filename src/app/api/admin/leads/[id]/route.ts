@@ -2,8 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * NOTE: ce handler existait sous le mauvais chemin (`/api/admin/leads/id/`)
+ * et n'exigeait aucune authentification. Il fait en pratique la même chose
+ * que `/api/leads` (création publique d'un lead avec envoi d'e-mails).
+ * Comme il est désormais sous `/api/admin/leads/[id]/`, on force une session
+ * admin pour tout accès, le temps que la structure soit nettoyée.
+ */
 export async function POST(request: NextRequest) {
   try {
+    const { getServerSession } = await import("next-auth");
+    const { authOptions } = await import("@/lib/auth");
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+    }
+
     const { prisma } = await import("@/lib/prisma");
     const { leadSchema } = await import("@/lib/validations");
     const { randomUUID } = await import("crypto");
@@ -54,9 +68,9 @@ export async function POST(request: NextRequest) {
       agencyEmail: agency.leadEmail,
     });
 
-    return NextResponse.json({ success: true, leadCode }, { status: 201 });
+    return NextResponse.json({ success: true, leadCode, leadId: lead.id }, { status: 201 });
   } catch (error) {
-    console.error("Erreur POST /api/leads :", error);
+    console.error("Erreur POST /api/admin/leads/[id] :", error);
     return NextResponse.json({ error: "Erreur interne du serveur" }, { status: 500 });
   }
 }
