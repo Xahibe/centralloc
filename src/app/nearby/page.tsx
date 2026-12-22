@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { PropertyCard } from "@/components/PropertyCard";
 import { PropertyCardSkeleton } from "@/components/LoadingSkeleton";
 import { AlertCircle, ArrowRight, LocateFixed, SearchX, X } from "lucide-react";
+import { Radar } from "@/components/Radar";
 import { StateMessage } from "@/components/StateMessage";
 import { haversine, formatDistance } from "@/lib/geo";
 import { getDay, saveDay, type DayPlace } from "@/lib/day";
@@ -99,13 +100,11 @@ function Day() {
   return (
     <main className="min-h-[60vh]">
       <section className="bg-ink text-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-16">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8 lg:py-14">
           <div className="min-w-0">
             <h1 className="text-[clamp(3rem,13vw,7rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">Ma journée</h1>
             <p className="mt-4 max-w-md text-base text-white/80 sm:text-lg">Indiquez jusqu’à trois lieux où vous allez souvent. Les biens les plus proches de l’ensemble passent en premier.</p>
-          </div>
-          <div className="min-w-0">
-            <ol className="border-t-2 border-white">
+            <ol className="mt-8 border-t-2 border-white">
               {Array.from({ length: MAX }).map((_, i) => {
                 const name = names[i];
                 return (
@@ -132,6 +131,16 @@ function Day() {
               <button type="button" onClick={usePosition} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4"><LocateFixed className="h-4 w-4" /> Partir de ma position</button>
             )}
           </div>
+          <div className="min-w-0">
+            <Radar places={names.length ? places : []} items={error || !results ? [] : results} radius={radius} busy={loading} />
+            {names.length > 0 && (
+              <div role="group" aria-label="Rayon autour du premier lieu" className="mx-auto mt-4 flex w-fit gap-1 rounded-full bg-white/10 p-1">
+                {[1000, 5000, 10000, 20000].map((r) => (
+                  <button key={r} type="button" aria-pressed={radius === r} onClick={() => setRadius(r)} className={`h-11 rounded-full px-3 text-sm font-semibold transition-colors sm:px-4 ${radius === r ? "bg-white text-ink" : "text-white"}`}>{r / 1000} km</button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -141,19 +150,14 @@ function Day() {
             <p className="text-sm text-muted" aria-live="polite">
               {loading ? "Recherche en cours…" : results ? <><strong className="text-ink">{results.length}</strong> bien{results.length > 1 ? "s" : ""} à moins de {radius / 1000} km de « {names[0]} ». Distances à vol d’oiseau.</> : null}
             </p>
-            <div role="group" aria-label="Rayon autour du premier lieu" className="flex gap-1 rounded-full bg-surface p-1">
-              {[1000, 5000, 10000, 20000].map((r) => (
-                <button key={r} type="button" aria-pressed={radius === r} onClick={() => setRadius(r)} className={`h-10 rounded-full px-3 text-sm font-semibold sm:px-4 ${radius === r ? "bg-ink text-white" : "text-ink"}`}>{r / 1000} km</button>
-              ))}
-            </div>
           </div>
         )}
         {error ? (
           <StateMessage icon={AlertCircle} title="Recherche impossible" text={error} />
-        ) : loading ? (
+        ) : loading && !results ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">{[...Array(3)].map((_, i) => <PropertyCardSkeleton key={i} />)}</div>
         ) : results && results.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="stagger grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((p) => (
               <div key={p.id} className="flex flex-col">
                 <PropertyCard property={{ ...p, distance: undefined }} />

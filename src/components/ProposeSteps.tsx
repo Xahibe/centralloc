@@ -39,12 +39,12 @@ export function ProposeSteps() {
     >
       <ol className="grid grid-cols-4 gap-2">
         {STEPS.map((s, i) => (
-          <li key={s} aria-current={i === step ? "step" : undefined} className={`border-t-4 pt-2 text-xs font-semibold sm:text-sm ${i <= step ? "border-brand text-ink" : "border-zinc-300 text-muted"}`}>
+          <li key={s} aria-current={i === step ? "step" : undefined} className={`border-t-4 pt-2 text-xs transition-colors duration-300 font-semibold sm:text-sm ${i <= step ? "border-brand text-ink" : "border-zinc-300 text-muted"}`}>
             <span className="block text-brand">0{i + 1}</span>{s}
           </li>
         ))}
       </ol>
-      <div className="flex-1 py-8">
+      <div key={step} className="step-in flex-1 py-8">
         {step === 0 && (<fieldset><legend className="mb-5 text-3xl font-extrabold tracking-tight">Que gérez-vous ?</legend><div className="grid gap-3">{KINDS.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={choice(kind === k)}>{k}{kind === k && <Check className="h-5 w-5 text-brand" />}</button>)}</div></fieldset>)}
         {step === 1 && (<div className="space-y-5"><h2 className="text-3xl font-extrabold tracking-tight">Quels biens, et où ?</h2><div className="grid grid-cols-2 gap-3">{Object.entries(PROPERTY_TYPES).map(([v, l]) => { const on = types.includes(v); return <button key={v} type="button" aria-pressed={on} onClick={() => setTypes(on ? types.filter((t) => t !== v) : [...types, v])} className={choice(on)}>{l}{on && <Check className="h-5 w-5 flex-shrink-0 text-brand" />}</button>; })}</div>{input("city", "Ville", { placeholder: "Cotonou", autoComplete: "address-level2" })}{input("count", "Nombre de biens (facultatif)", { inputMode: "numeric" })}</div>)}
         {step === 2 && (<div className="space-y-5"><h2 className="text-3xl font-extrabold tracking-tight">Qui devons-nous rappeler ?</h2>{input("business", "Nom de l’établissement", { autoComplete: "organization" })}{input("person", "Votre nom", { autoComplete: "name" })}{input("phone", "Téléphone avec indicatif (facultatif)", { type: "tel", autoComplete: "tel", placeholder: "+229" })}</div>)}

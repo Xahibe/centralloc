@@ -50,15 +50,55 @@ body {
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
 }
 
-/* Étiquettes de lieux qui flottent autour du titre de l'accueil. */
-@keyframes tag-float {
-  50% { translate: 0 -10px; }
-}
-.tag-float { animation: tag-float 6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .tag-float { animation: none; }
-}
-
 /* Plus Jakarta Sans a des espaces étroites : on les rouvre, surtout dans les grands titres serrés. */
 body { word-spacing: 0.06em; }
 h1, h2 { word-spacing: 0.12em; }
+
+/* ------------------------------------------------------------------
+   Mouvement : une seule idée, le cercle qui part d'un lieu.
+   Réponses à un geste : 150 à 500 ms. Rien ne bouge si l'appareil demande moins d'animations,
+   et chaque élément a son état final sans animation.
+   ------------------------------------------------------------------ */
+.rule { position: relative; border-top: 2px solid transparent; }
+.rule::before { content: ""; position: absolute; inset: -2px 0 auto; height: 2px; background: #18181b; transform-origin: left; }
+.radar-wave { opacity: 0; }
+.hero-rings circle { opacity: 0.14; transform-origin: 50px 50px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-in { animation: fade 220ms ease-out; }
+  .menu-in { animation: drop 180ms ease-out; }
+  .pop-in { animation: rise 220ms ease-out; }
+  .step-in { animation: slide 280ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tag-float { animation: tag-float 6s ease-in-out infinite; }
+  .hero-rings circle { animation: breathe 6s ease-in-out infinite; }
+  .hero-rings.is-going circle { animation: leave 500ms ease-out both; }
+  .ring-in { transform-origin: 50px 50px; animation: ring-in 500ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .radar-busy .radar-wave { transform-origin: 50px 50px; animation: wave 1.4s ease-out infinite; }
+  .line-in { stroke-dasharray: 1; animation: draw 300ms ease-out; }
+  .dot-in > span { animation: dot-in 300ms cubic-bezier(0.3, 1.5, 0.6, 1) backwards; }
+  .facade > * { stroke-dasharray: 1; animation: draw 900ms ease-out; }
+  .stagger > * { animation: rise 320ms ease-out backwards; }
+  .stagger > :nth-child(2) { animation-delay: 50ms; }
+  .stagger > :nth-child(3) { animation-delay: 100ms; }
+  .stagger > :nth-child(n + 4) { animation-delay: 150ms; }
+  button, a { transition-property: color, background-color, border-color, transform, scale, translate, padding, box-shadow; transition-duration: 180ms; }
+  button:active:not(:disabled), a[class*="rounded-"]:active { scale: 0.97; }
+
+  /* Au défilement, sans JavaScript ; les navigateurs qui ne savent pas affichent tout de suite. */
+  @supports (animation-timeline: view()) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .rule::before { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+  }
+}
+@keyframes fade { from { opacity: 0; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes slide { from { opacity: 0; transform: translateX(28px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes tag-float { 50% { translate: 0 -10px; } }
+@keyframes breathe { 50% { opacity: 0.28; transform: scale(1.03); } }
+@keyframes leave { from { opacity: 0.9; transform: scale(0.2); } to { opacity: 0; transform: scale(1.8); } }
+@keyframes ring-in { from { opacity: 0; transform: scale(0.3); } }
+@keyframes wave { from { opacity: 0.9; transform: scale(0.1); } to { opacity: 0; transform: scale(1); } }
+@keyframes dot-in { from { transform: scale(0); } }

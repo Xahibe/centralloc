@@ -23,9 +23,9 @@ export default function AboutPage() {
         </div>
         <div>
           <p className="text-balance text-2xl font-bold leading-snug tracking-tight sm:text-3xl">CentralLoc rassemble des appartements, maisons, villas et chambres d’hôtel à louer en Afrique, en commençant par l’Afrique de l’Ouest.</p>
-          <ol className="mt-10 border-t-2 border-ink">
+          <ol className="rule mt-10">
             {promises.map((p, i) => (
-              <li key={p.title} className="flex gap-5 border-b border-zinc-300 py-5">
+              <li key={p.title} className="reveal flex gap-5 border-b border-zinc-300 py-5">
                 <span className="w-8 flex-shrink-0 text-sm font-bold text-brand">0{i + 1}</span>
                 <div><h2 className="text-xl font-bold">{p.title}</h2><p className="mt-1 text-muted">{p.text}</p></div>
               </li>

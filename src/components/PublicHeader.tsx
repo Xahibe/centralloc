@@ -49,7 +49,7 @@ export function PublicHeader() {
       </div>
 
       {isOpen && (
-        <div className="md:hidden bg-white border-t border-gray-100">
+        <div className="menu-in md:hidden bg-white border-t border-gray-100">
           <div className="px-4 py-2">
             {links.map((l) => (
               <Link
