@@ -4,15 +4,21 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const hashedPassword = await bcrypt.hash(
-    process.env.ADMIN_PASSWORD || "Admin123!",
-    12
-  );
+  const seedEmail = process.env.ADMIN_SEED_EMAIL;
+  const seedPassword = process.env.ADMIN_SEED_PASSWORD;
+  if (!seedEmail || !seedPassword) {
+    console.error(
+      "❌ ADMIN_SEED_EMAIL and ADMIN_SEED_PASSWORD are required to run the seed."
+    );
+    process.exit(1);
+  }
+  const hashedPassword = await bcrypt.hash(seedPassword, 12);
+  const normalizedEmail = seedEmail.trim().toLowerCase();
   await prisma.admin.upsert({
-    where: { email: "admin@centraloc.com" },
-    update: {},
+    where: { email: normalizedEmail },
+    update: { password: hashedPassword },
     create: {
-      email: "admin@centraloc.com",
+      email: normalizedEmail,
       password: hashedPassword,
     },
   });
