@@ -6,7 +6,6 @@ import bcrypt from "bcryptjs";
 /**
  * Lit la liste des e-mails administrateurs autorisés depuis la variable
  * d'environnement ADMIN_EMAILS (séparés par des virgules).
- * Les entrées sont trim + lowercase.
  */
 function getAdminAllowlist(): Set<string> {
   const raw = process.env.ADMIN_EMAILS;
@@ -21,13 +20,102 @@ function getAdminAllowlist(): Set<string> {
 
 /**
  * Vrai si l'e-mail fait partie de ADMIN_EMAILS.
- * Fail-closed : si l'allowlist est vide ou l'e-mail absent → faux.
+ * Fail-closed : allowlist vide ou e-mail absent → faux.
  */
 export function isAllowedAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   const allowlist = getAdminAllowlist();
   if (allowlist.size === 0) return false;
   return allowlist.has(email.trim().toLowerCase());
+}
+
+/** Extrait l'IP de l'objet req passé par NextAuth à authorize(). */
+function extractIp(req: unknown): string {
+  try {
+    const anyReq = req as {
+      headers?: Record<string, string | string[] | undefined> | Headers;
+    };
+    const h = anyReq?.headers;
+    if (!h) return "unknown";
+    if (typeof (h as Headers).get === "function") {
+      const fwd = (h as Headers).get("x-forwarded-for");
+      if (fwd) return fwd.split(",")[0].trim();
+      const real = (h as Headers).get("x-real-ip");
+      if (real) return real;
+      return "unknown";
+    }
+    const plain = h as Record<string, string | string[] | undefined>;
+    const fwd = plain["x-forwarded-for"];
+    if (typeof fwd === "string") return fwd.split(",")[0].trim();
+    if (Array.isArray(fwd)) return fwd[0];
+    const real = plain["x-real-ip"];
+    if (typeof real === "string") return real;
+    return "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+export async function recordLoginAttempt(
+  email: string,
+  ip: string,
+  success: boolean
+): Promise<void> {
+  try {
+    await prisma.loginAttempt.create({ data: { email, ip, success } });
+  } catch {
+    // Migration non jouée ou erreur DB : on n'empêche pas le flux, mais on signale.
+    console.error("[auth] Impossible d'écrire LoginAttempt (migration manquante ?)");
+  }
+}
+
+/**
+ * Vrai si (email) ou (ip) a dépassé 5 tentatives échouées dans les 15 dernières
+ * minutes. En cas d'erreur DB, on retombe à `false` (fail-open) pour ne pas
+ * casser l'app ; à ajuster si l'on veut un comportement plus strict.
+ */
+export async function isLoginRateLimited(
+  email: string,
+  ip: string
+): Promise<boolean> {
+  try {
+    const since = new Date(Date.now() - 15 * 60 * 1000);
+    const [byEmail, byIp] = await Promise.all([
+      prisma.loginAttempt.count({
+        where: { email, success: false, createdAt: { gte: since } },
+      }),
+      prisma.loginAttempt.count({
+        where: { ip, success: false, createdAt: { gte: since } },
+      }),
+    ]);
+    return byEmail > 5 || byIp > 5;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Cherche un challenge 2FA récemment marqué `usedAt` (< 2 min) correspondant
+ * à ce code. Utilisé par authorize pour exiger la 2FA.
+ */
+async function findRecentlyUsedChallenge(email: string, code: string) {
+  try {
+    const twoMinAgo = new Date(Date.now() - 2 * 60 * 1000);
+    const challenges = await prisma.adminLoginChallenge.findMany({
+      where: {
+        email,
+        usedAt: { not: null, gte: twoMinAgo },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+    });
+    for (const c of challenges) {
+      if (await bcrypt.compare(code, c.codeHash)) return c;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export const authOptions: NextAuthOptions = {
@@ -37,20 +125,48 @@ export const authOptions: NextAuthOptions = {
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Mot de passe", type: "password" },
+        code: { label: "Code 2FA", type: "text" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) return null;
 
         const email = credentials.email.trim().toLowerCase();
+        const ip = extractIp(req);
 
-        // Allowlist : refus silencieux si l'e-mail n'y est pas (pour ne pas
-        // révéler qui est admin).
-        if (!isAllowedAdminEmail(email)) return null;
+        // 1. Allowlist (refus silencieux)
+        if (!isAllowedAdminEmail(email)) {
+          await recordLoginAttempt(email, ip, false);
+          return null;
+        }
 
+        // 2. Rate limiting
+        if (await isLoginRateLimited(email, ip)) return null;
+
+        // 3. Admin + password
         const admin = await prisma.admin.findUnique({ where: { email } });
-        if (!admin) return null;
+        if (!admin) {
+          await recordLoginAttempt(email, ip, false);
+          return null;
+        }
         const isValid = await bcrypt.compare(credentials.password, admin.password);
-        if (!isValid) return null;
+        if (!isValid) {
+          await recordLoginAttempt(email, ip, false);
+          return null;
+        }
+
+        // 4. 2FA : code présent, 6 chiffres, et challenge marqué usedAt récent.
+        const code = credentials.code?.trim();
+        if (!code || !/^\d{6}$/.test(code)) {
+          await recordLoginAttempt(email, ip, false);
+          return null;
+        }
+        const challenge = await findRecentlyUsedChallenge(email, code);
+        if (!challenge) {
+          await recordLoginAttempt(email, ip, false);
+          return null;
+        }
+
+        await recordLoginAttempt(email, ip, true);
         return { id: admin.id, email: admin.email };
       },
     }),
@@ -58,12 +174,9 @@ export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
   pages: { signIn: "/admin/login" },
   callbacks: {
-    // Second filet : même si un autre provider est ajouté plus tard,
-    // seuls les e-mails de l'allowlist peuvent se connecter.
     async signIn({ user }) {
       return isAllowedAdminEmail(user?.email);
     },
   },
-  // NextAuth lit `secret` à la requête (pas au build). Pas de fallback.
   secret: process.env.NEXTAUTH_SECRET,
 };
