@@ -63,7 +63,7 @@ model Property {
   bathrooms           Int?
   amenities           String[]
   pricePerNight       Float?
-  pricePerMonth       Float
+  pricePerMonth       Float?
   currency            String             @default("XOF")
   depositMonths       Int?
   advanceMonths       Int?

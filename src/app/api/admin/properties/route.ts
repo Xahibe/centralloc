@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
   const bathrooms = formData.get("bathrooms") ? parseInt(formData.get("bathrooms") as string) : null;
   const amenities = formData.getAll("amenities") as string[];
   const pricePerNight = formData.get("pricePerNight") ? parseFloat(formData.get("pricePerNight") as string) : null;
-  const pricePerMonth = parseFloat(formData.get("pricePerMonth") as string);
+  const pricePerMonth = parseFloat(formData.get("pricePerMonth") as string) || null;
   const depositMonths = formData.get("depositMonths") ? parseInt(formData.get("depositMonths") as string) : null;
   const advanceMonths = formData.get("advanceMonths") ? parseInt(formData.get("advanceMonths") as string) : null;
   const agencyFee = formData.get("agencyFee") ? parseFloat(formData.get("agencyFee") as string) : null;

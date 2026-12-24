@@ -11,14 +11,14 @@ export async function GET(request: NextRequest) {
     const { prisma } = await import("@/lib/prisma");
     const all = await prisma.property.findMany({
       where: { published: true, latitude: { not: null }, longitude: { not: null }, agency: { active: true } },
-      select: { id: true, title: true, location: true, pricePerMonth: true, sanitaryScore: true, latitude: true, longitude: true, photos: { take: 1, orderBy: { order: "asc" } }, agency: { select: { name: true } } },
+      select: { id: true, title: true, location: true, pricePerMonth: true, pricePerNight: true, sanitaryControlDate: true, sanitaryScore: true, latitude: true, longitude: true, photos: { take: 1, orderBy: { order: "asc" } }, agency: { select: { name: true } } },
     });
     const nearby = all
       .map((p: any) => ({ ...p, distance: haversine(lat, lng, p.latitude!, p.longitude!) }))
       .filter((p: any) => p.distance <= radius)
       .sort((a: any, b: any) => a.distance - b.distance)
       .slice(0, 20)
-      .map((p: any) => ({ id: p.id, title: p.title, location: p.location, pricePerMonth: p.pricePerMonth, sanitaryScore: p.sanitaryScore, latitude: p.latitude, longitude: p.longitude, distance: Math.round(p.distance), photos: p.photos, agency: { name: p.agency.name } }));
+      .map((p: any) => ({ id: p.id, title: p.title, location: p.location, pricePerMonth: p.pricePerMonth, pricePerNight: p.pricePerNight, sanitaryControlDate: p.sanitaryControlDate, sanitaryScore: p.sanitaryScore, latitude: p.latitude, longitude: p.longitude, distance: Math.round(p.distance), photos: p.photos, agency: { name: p.agency.name } }));
     return NextResponse.json(nearby);
   } catch (error) {
     console.error(error);

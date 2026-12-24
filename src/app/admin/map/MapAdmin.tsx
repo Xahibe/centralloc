@@ -3,7 +3,7 @@
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { formatPrice } from "@/lib/utils";
+import { priceOf } from "@/lib/utils";
 
 // Icônes personnalisées
 const greenIcon = new L.Icon({
@@ -30,7 +30,8 @@ interface MapAdminProps {
     title: string;
     latitude: number;
     longitude: number;
-    pricePerMonth: number;
+    pricePerMonth: number | null;
+    pricePerNight?: number | null;
     sanitaryScore: number;
     published: boolean;
     agency: { name: string };
@@ -63,7 +64,7 @@ export function MapAdmin({ properties }: MapAdminProps) {
             <div className="text-sm">
               <strong>{p.title}</strong>
               <br />
-              {p.agency.name} - {formatPrice(p.pricePerMonth)}/mois
+              {p.agency.name} - {priceOf(p).label}/{priceOf(p).unit}
               <br />
               Sanitaire : {p.sanitaryScore}/5
               <br />

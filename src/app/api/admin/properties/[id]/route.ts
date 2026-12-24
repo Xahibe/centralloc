@@ -25,7 +25,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
         bathrooms: formData.get("bathrooms") ? parseInt(formData.get("bathrooms") as string) : null,
         amenities: formData.getAll("amenities") as string[],
         pricePerNight: formData.get("pricePerNight") ? parseFloat(formData.get("pricePerNight") as string) : null,
-        pricePerMonth: parseFloat(formData.get("pricePerMonth") as string),
+        pricePerMonth: parseFloat(formData.get("pricePerMonth") as string) || null,
         depositMonths: formData.get("depositMonths") ? parseInt(formData.get("depositMonths") as string) : null,
         advanceMonths: formData.get("advanceMonths") ? parseInt(formData.get("advanceMonths") as string) : null,
         agencyFee: formData.get("agencyFee") ? parseFloat(formData.get("agencyFee") as string) : null,

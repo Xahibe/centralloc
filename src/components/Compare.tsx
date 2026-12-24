@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, priceOf } from "@/lib/utils";
 import { PROPERTY_TYPES, AMENITY_LABELS } from "@/lib/propertyLabels";
 
 export function Compare({ items }: { items: any[] }) {
   const show = (v: unknown, unit = "") => (v == null || v === "" ? "—" : `${v}${unit}`);
   const rows: [string, (p: any) => string][] = [
-    ["Loyer par mois", (p) => formatPrice(p.pricePerMonth)],
+    ["Prix", (p) => `${priceOf(p).label}${priceOf(p).unit ? ` / ${priceOf(p).unit}` : ""}`],
     ["Localité", (p) => p.location],
     ["Type", (p) => PROPERTY_TYPES[p.type] || p.type],
-    ["Note sanitaire", (p) => `${p.sanitaryScore}/5`],
+    ["Note sanitaire", (p) => (p.sanitaryControlDate ? `${p.sanitaryScore}/5` : "Pas encore contrôlé")],
     ["Surface", (p) => show(p.area, " m²")],
     ["Chambres", (p) => show(p.bedrooms)],
     ["Salles de bain", (p) => show(p.bathrooms)],

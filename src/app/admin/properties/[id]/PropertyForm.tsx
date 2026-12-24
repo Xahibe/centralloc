@@ -71,7 +71,7 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
       bathrooms: initialData?.bathrooms || undefined,
       amenities: initialData?.amenities || [],
       pricePerNight: initialData?.pricePerNight || undefined,
-      pricePerMonth: initialData?.pricePerMonth || 0,
+      pricePerMonth: initialData?.pricePerMonth || undefined,
       depositMonths: initialData?.depositMonths ?? undefined,
       advanceMonths: initialData?.advanceMonths ?? undefined,
       agencyFee: initialData?.agencyFee ?? undefined,

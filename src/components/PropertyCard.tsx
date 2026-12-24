@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SmartImage } from "./Eco";
 import { SanitaryBadge } from "./SanitaryBadge";
 import { MapPin, Sparkles } from "lucide-react";
-import { formatPrice } from "@/lib/utils";
+import { priceOf } from "@/lib/utils";
 import { FavoriteButton } from "./FavoriteButton";
 
 interface PropertyCardProps {
@@ -10,8 +10,10 @@ interface PropertyCardProps {
     id: string;
     title: string;
     location: string;
-    pricePerMonth: number;
+    pricePerMonth: number | null;
+    pricePerNight?: number | null;
     sanitaryScore: number;
+    sanitaryControlDate?: string | Date | null;
     createdAt?: string | Date;
     photos: { url: string }[];
     agency: { name: string };
@@ -69,13 +71,11 @@ export function PropertyCard({ property }: PropertyCardProps) {
           )}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
-          <SanitaryBadge score={property.sanitaryScore} compact />
+          {property.sanitaryControlDate && <SanitaryBadge score={property.sanitaryScore} compact />}
           <div className="ml-auto text-right">
             <p className="font-semibold text-sm sm:text-base text-gray-900 whitespace-nowrap">
-              {formatPrice(property.pricePerMonth)}
-              <span className="text-xs text-gray-500 font-normal ml-px">
-                /mois
-              </span>
+              {priceOf(property).label}
+              <span className="text-xs text-gray-500 font-normal ml-px">{priceOf(property).unit && `/${priceOf(property).unit}`}</span>
             </p>
           </div>
         </div>

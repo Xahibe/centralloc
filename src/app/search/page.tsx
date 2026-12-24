@@ -3,7 +3,7 @@ import { PropertyCardSkeleton } from "@/components/LoadingSkeleton";
 import { SortSelect } from "@/components/SortSelect";
 import { SearchPanel } from "@/components/SearchPanel";
 import { ResultsMap } from "@/components/ResultsMap";
-import { formatPrice } from "@/lib/utils";
+import { priceOf } from "@/lib/utils";
 import { StateMessage } from "@/components/StateMessage";
 import { SearchX, WifiOff } from "lucide-react";
 import Link from "next/link";
@@ -61,7 +61,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
     const totalPages = Math.ceil(total / limit);
     const points = properties
       .filter((p: any) => p.latitude != null && p.longitude != null)
-      .map((p: any) => ({ id: p.id, title: p.title, latitude: p.latitude, longitude: p.longitude, price: formatPrice(p.pricePerMonth) }));
+      .map((p: any) => ({ id: p.id, title: p.title, latitude: p.latitude, longitude: p.longitude, price: priceOf(p).label }));
     const viewHref = (view?: string) => {
       const params = new URLSearchParams(searchParams as any);
       params.delete("page");

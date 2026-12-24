@@ -27,7 +27,7 @@ export const propertySchema = z.object({
   bathrooms: z.number().int().positive().optional(),
   amenities: z.array(z.string()).default([]),
   pricePerNight: z.number().positive().optional(),
-  pricePerMonth: z.number().positive("Prix mensuel requis"),
+  pricePerMonth: z.number().positive("Prix mensuel invalide").optional(),
   depositMonths: z.number().int().min(0).max(24).optional(),
   advanceMonths: z.number().int().min(0).max(24).optional(),
   agencyFee: z.number().min(0).optional(),

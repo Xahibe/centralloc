@@ -14,6 +14,7 @@ export default async function MapPage() {
         latitude: true,
         longitude: true,
         pricePerMonth: true,
+        pricePerNight: true,
         sanitaryScore: true,
         published: true,
         agency: { select: { name: true } },

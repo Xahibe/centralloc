@@ -9,7 +9,9 @@ import { ReviewList } from "@/components/ReviewList";
 import { PropertyCard } from "@/components/PropertyCard";
 import { MapClientWrapper } from "@/components/MapClientWrapper";
 import { ShareButtons } from "@/components/ShareButtons";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, priceOf } from "@/lib/utils";
+import { EstablishmentSection } from "@/components/EstablishmentSection";
+import { ESTABLISHMENTS } from "@/content/establishments";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { StateMessage } from "@/components/StateMessage";
 import { DayDistances } from "@/components/DayDistances";
@@ -111,6 +113,8 @@ export default async function PropertyDetailPage({ params }: Props) {
     Cuisine: <ChefHat className="w-5 h-5" />,
       };
 
+  const price = priceOf(property);
+  const establishment = ESTABLISHMENTS[property.agencyId];
   const baseUrl = process.env.NEXTAUTH_URL || "https://centralloc.vercel.app";
 
   return (
@@ -134,7 +138,7 @@ export default async function PropertyDetailPage({ params }: Props) {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <SanitaryBadge score={displayScore} />
+              {property.sanitaryControlDate && <SanitaryBadge score={displayScore} />}
               <span className="text-sm text-gray-500">
                 par {property.agency.name}
               </span>
@@ -191,9 +195,11 @@ export default async function PropertyDetailPage({ params }: Props) {
               <DayDistances latitude={property.latitude} longitude={property.longitude} />
             )}
 
-            <SanitaryLog score={displayScore} comment={property.sanitaryComment} date={property.sanitaryControlDate} />
+            {property.sanitaryControlDate && <SanitaryLog score={displayScore} comment={property.sanitaryComment} date={property.sanitaryControlDate} />}
 
-            <EntryCost rent={property.pricePerMonth} deposit={property.depositMonths} advance={property.advanceMonths} fee={property.agencyFee} />
+            {establishment && <EstablishmentSection data={establishment} />}
+
+            {property.pricePerMonth && <EntryCost rent={property.pricePerMonth} deposit={property.depositMonths} advance={property.advanceMonths} fee={property.agencyFee} />}
 
             {/* Calendrier + disponibilité */}
             <div>
@@ -216,7 +222,7 @@ export default async function PropertyDetailPage({ params }: Props) {
                       latitude: p.latitude!,
                       longitude: p.longitude!,
                       title: p.title,
-                      price: p.pricePerMonth,
+                      price: priceOf(p).amount,
                     }))}
                 />
               </div>
@@ -252,17 +258,17 @@ export default async function PropertyDetailPage({ params }: Props) {
               <div className="bg-white rounded-2xl shadow-lg border border-zinc-200 p-5 sm:p-6 space-y-5">
                 <AgencyInfo agency={property.agency} />
                 <div>
-                  <p className="text-sm text-gray-500">Loyer par mois</p>
+                  <p className="text-sm text-gray-500">{price.unit === "nuit" ? "Tarif par nuit" : "Loyer par mois"}</p>
                   <p className="text-3xl font-bold">
-                    {formatPrice(property.pricePerMonth)}
+                    {price.label}
                   </p>
-                  {property.pricePerNight && (
+                  {property.pricePerMonth && property.pricePerNight && (
                     <p className="text-sm text-gray-500">
                       ou {formatPrice(property.pricePerNight)} / nuit
                     </p>
                   )}
                 </div>
-                <WhatsAppButton phone={property.agency.phone} title={property.title} url={`${baseUrl}/property/${property.id}`} />
+                {!establishment?.hideWhatsApp && <WhatsAppButton phone={property.agency.phone} title={property.title} url={`${baseUrl}/property/${property.id}`} />}
                 <ContactForm
                   propertyId={property.id}
                   agencyId={property.agencyId}
@@ -276,8 +282,8 @@ export default async function PropertyDetailPage({ params }: Props) {
       {/* Mobile : prix et contact toujours à portée de pouce */}
       <div data-contact-bar className="lg:hidden fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-zinc-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <p className="min-w-0">
-          <span className="block truncate text-lg font-bold text-ink">{formatPrice(property.pricePerMonth)}</span>
-          <span className="text-xs text-muted">par mois</span>
+          <span className="block truncate text-lg font-bold text-ink">{price.label}</span>
+          <span className="text-xs text-muted">{price.unit && `par ${price.unit}`}</span>
         </p>
         <a href="#contact" className="flex-shrink-0 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white">Contacter</a>
       </div>

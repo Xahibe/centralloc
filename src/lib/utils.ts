@@ -30,3 +30,9 @@ export function calculateWeightedSanitaryScore(
   const freshness = Math.max(0, 12 - monthsSinceControl) / 12;
   return score * (1 + freshness);
 }
+/** Prix à afficher : au mois s'il existe, sinon à la nuit (appart'hôtels). */
+export function priceOf(p: { pricePerMonth?: number | null; pricePerNight?: number | null }) {
+  if (p.pricePerMonth) return { amount: p.pricePerMonth, unit: "mois", label: formatPrice(p.pricePerMonth) };
+  if (p.pricePerNight) return { amount: p.pricePerNight, unit: "nuit", label: formatPrice(p.pricePerNight) };
+  return { amount: 0, unit: "", label: "Prix sur demande" };
+}
