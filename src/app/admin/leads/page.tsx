@@ -9,7 +9,7 @@ export default async function LeadsPage() {
     const leads = await prisma.lead.findMany({
       where: { property: { isNot: null } },
       include: {
-        property: { select: { title: true } },
+        property: { select: { title: true, pricePerMonth: true, pricePerNight: true } },
         agency: { select: { name: true } },
         location: true,
       },

@@ -1,88 +1,67 @@
-const CACHE_STATIC = "centralloc-static-v2";
-const CACHE_DYNAMIC = "centralloc-dynamic-v2";
+const CACHE_STATIC = "centralloc-static-v3";
+const CACHE_DYNAMIC = "centralloc-dynamic-v3";
+const OFFLINE = "/offline.html";
 
-const STATIC_ASSETS = [
-  "/",
-  "/search",
-  "/nearby",
-  "/offline",
-  "/manifest.json",
-  "/logo.svg",
-  "/no-photo.svg",
-];
+const STATIC_ASSETS = [OFFLINE, "/manifest.json", "/logo.svg", "/no-photo.svg"];
 
-// Installation : mise en cache des assets statiques
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_STATIC).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
-    })
-  );
+  event.waitUntil(caches.open(CACHE_STATIC).then((cache) => cache.addAll(STATIC_ASSETS)));
   self.skipWaiting();
 });
 
-// Activation : nettoyage des anciens caches
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys
-          .filter((key) => key !== CACHE_STATIC && key !== CACHE_DYNAMIC)
-          .map((key) => caches.delete(key))
-      );
-    })
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((key) => key !== CACHE_STATIC && key !== CACHE_DYNAMIC).map((key) => caches.delete(key)))
+    )
   );
   self.clients.claim();
 });
 
-// Interception des requêtes
 self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
+  const { request } = event;
+  const url = new URL(request.url);
 
-  // Jamais de cache pour les envois, les données, l'administration ou les autres domaines.
+  // Jamais de cache pour les envois, les données ou les autres domaines.
   // Sans connexion, une demande doit échouer visiblement plutôt que sembler envoyée.
-  if (
-    event.request.method !== "GET" ||
-    url.origin !== self.location.origin ||
-    url.pathname.startsWith("/api/") ||
-    url.pathname.startsWith("/admin")
-  ) {
+  if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+
+  if (request.mode === "navigate") {
+    // Administration : rien n'est gardé sur le téléphone, on affiche seulement la page « pas de connexion ».
+    event.respondWith(
+      url.pathname.startsWith("/admin") ? fetch(request).catch(() => caches.match(OFFLINE)) : networkFirst(request)
+    );
     return;
   }
 
-  // Pour les pages HTML : Network First
-  if (event.request.mode === "navigate") {
-    event.respondWith(networkFirst(event.request));
-    return;
+  // Seuls les fichiers qui ne changent pas sous la même adresse sont servis depuis le cache.
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || STATIC_ASSETS.includes(url.pathname)) {
+    event.respondWith(cacheFirst(request));
   }
-
-  // Pour les autres ressources : Cache First
-  event.respondWith(cacheFirst(event.request));
 });
 
 async function networkFirst(request) {
   try {
     const response = await fetch(request);
-    const cache = await caches.open(CACHE_DYNAMIC);
-    cache.put(request, response.clone());
+    if (response.ok) {
+      const cache = await caches.open(CACHE_DYNAMIC);
+      cache.put(request, response.clone());
+    }
     return response;
   } catch (error) {
-    const cached = await caches.match(request);
-    return cached || caches.match("/offline");
+    return (await caches.match(request)) || caches.match(OFFLINE);
   }
 }
 
 async function cacheFirst(request) {
   const cached = await caches.match(request);
   if (cached) return cached;
-  try {
-    const response = await fetch(request);
+  const response = await fetch(request);
+  if (response.ok) {
     const cache = await caches.open(CACHE_STATIC);
     cache.put(request, response.clone());
-    return response;
-  } catch (error) {
-    return new Response("", { status: 408 });
   }
+  return response;
 }
 
 // Notification push (préparation)

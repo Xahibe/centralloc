@@ -54,25 +54,14 @@ export async function POST(req: NextRequest) {
     data: { title, description, type: type as any, location, address, area, bedrooms, bathrooms, amenities, pricePerNight, pricePerMonth, depositMonths, advanceMonths, agencyFee, sanitaryScore, sanitaryComment, sanitaryControlDate, published, latitude, longitude, agencyId },
   });
 
-  const photos = formData.getAll("photos") as File[];
-  let order = 0;
-  for (const photo of photos) {
-    if (photo && photo.size > 0) {
-      const buffer = Buffer.from(await photo.arrayBuffer());
-      const base64 = `data:${photo.type};base64,${buffer.toString("base64")}`;
-      try {
-        const { cloudinary } = await import("@/lib/cloudinary");
-        const result = await cloudinary.uploader.upload(base64, { folder: "centraloc" });
-        await prisma.photo.create({ data: { propertyId: property.id, url: result.secure_url, order } });
-        order++;
-      } catch (uploadError) { console.error(uploadError); }
-    }
-  }
+  const { addPhotos } = await import("@/lib/propertyPhotos");
+  const failedPhotos = await addPhotos(property.id, formData.getAll("photos") as File[]);
 
-  const unavailableDates = formData.getAll("unavailableDates") as string[];
-  for (const dateStr of unavailableDates) {
-    if (dateStr) await prisma.availability.create({ data: { propertyId: property.id, date: new Date(dateStr), status: "UNAVAILABLE" } });
-  }
+  const dates = [...new Set(formData.getAll("unavailableDates") as string[])].filter(Boolean);
+  await prisma.availability.createMany({
+    data: dates.map((d) => ({ propertyId: property.id, date: new Date(d), status: "UNAVAILABLE" as const })),
+    skipDuplicates: true,
+  });
 
   await logAdminAction(session, req, {
     action: "property.create",
@@ -81,5 +70,5 @@ export async function POST(req: NextRequest) {
     after: property as never,
   });
 
-  return NextResponse.json({ success: true, property }, { status: 201 });
+  return NextResponse.json({ success: true, property, failedPhotos }, { status: 201 });
 }

@@ -3,31 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CentralLoc – Hors ligne</title>
+  <title>CentralLoc – Hors connexion</title>
   <style>
-    body {
-      font-family: 'Nunito', sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      background: #F7F7F7;
-      color: #222;
-    }
-    .container {
-      text-align: center;
-      padding: 2rem;
-    }
-    h1 { font-size: 2rem; color: #C2410C; }
-    p { color: #717171; }
+    body { font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background: #fff; color: #18181B; }
+    main { max-width: 22rem; padding: 2rem; text-align: center; }
+    h1 { margin: 0 0 .75rem; font-size: 1.5rem; }
+    p { margin: 0 0 1.5rem; color: #52525B; line-height: 1.5; }
+    button { height: 3rem; padding: 0 1.75rem; border: 0; border-radius: 999px; background: #C2410C; color: #fff; font: inherit; font-weight: 600; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Vous êtes hors ligne</h1>
-    <p>Certaines fonctionnalités restent accessibles.<br>Les informations déjà consultées sont disponibles.</p>
-    <p>Reconnectez-vous pour envoyer une demande.</p>
-  </div>
+  <main>
+    <h1>Pas de connexion</h1>
+    <p>Vérifiez votre réseau, puis réessayez. Rien n’a été envoyé pendant la coupure.</p>
+    <button onclick="location.reload()">Réessayer</button>
+  </main>
 </body>
 </html>
