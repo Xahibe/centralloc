@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
+import { JsonLd } from "@/components/JsonLd";
+import { SITE_URL, absolute, breadcrumb, cityOf, cityPath, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { ImageGallery } from "@/components/ImageGallery";
 import { SanitaryBadge } from "@/components/SanitaryBadge";
@@ -11,7 +15,7 @@ import { MapClientWrapper } from "@/components/MapClientWrapper";
 import { ShareButtons } from "@/components/ShareButtons";
 import { formatPrice, priceOf } from "@/lib/utils";
 import { EstablishmentSection } from "@/components/EstablishmentSection";
-import { ESTABLISHMENTS } from "@/content/establishments";
+import { ESTABLISHMENTS, type Establishment } from "@/content/establishments";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { StateMessage } from "@/components/StateMessage";
 import { DayDistances } from "@/components/DayDistances";
@@ -22,8 +26,88 @@ import { Wifi, Wind, Car, ChefHat, Check, ChevronLeft, MapPin, WifiOff } from "l
 
 export const dynamic = "force-dynamic";
 
+// Une seule lecture en base, partagée entre les balises et la page.
+const getProperty = cache((id: string): Promise<any> =>
+  prisma.property.findUnique({
+    where: { id: id },
+    include: {
+      photos: { orderBy: { order: "asc" } },
+      agency: {
+        select: {
+          id: true,
+          name: true,
+          logoUrl: true,
+          phone: true,
+          contactEmail: true,
+          verified: true,
+        },
+      },
+      availability: {
+        where: { date: { gte: new Date() } },
+        select: { date: true, status: true },
+      },
+      reviews: {
+        include: { lead: { select: { clientName: true } } },
+        orderBy: { createdAt: "desc" },
+      },
+    },
+  })
+);
+
 interface Props {
   params: { id: string };
+}
+
+const describe = (p: any) => {
+  const facts = [
+    p.bedrooms && `${p.bedrooms} chambre${p.bedrooms > 1 ? "s" : ""}`,
+    p.area && `${p.area} m²`,
+    ...p.amenities.slice(0, 3).map((a: string) => (AMENITY_LABELS[a] || a)),
+  ].filter(Boolean);
+  const price = priceOf(p);
+  return `${PROPERTY_TYPES[p.type] || p.type} à louer à ${p.location}${facts.length ? ` : ${facts.join(", ")}` : ""}. ${price.unit ? `${price.label} par ${price.unit}` : price.label}. Photos et disponibilités sur CentralLoc.`;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  let p: any;
+  try {
+    p = await getProperty(params.id);
+  } catch {
+    return { title: "Annonce" };
+  }
+  // Annonce absente ou masquée : page « introuvable », marquée noindex par Next.
+  if (!p?.published) notFound();
+  const city = cityOf(p.location);
+  return pageMeta({
+    title: p.title.toLowerCase().includes(city.toLowerCase()) ? p.title : `${p.title}, ${city}`,
+    description: describe(p),
+    path: `/property/${p.id}`,
+    image: p.photos[0] && { url: p.photos[0].url, alt: p.title },
+  });
+}
+
+const PLACE_TYPES: Record<string, string> = { APARTMENT: "Apartment", HOUSE: "House", VILLA: "House", HOTEL_ROOM: "HotelRoom" };
+
+/** Fiche lisible par les moteurs : uniquement ce que la page affiche déjà. */
+function structuredData(p: any, establishment?: Establishment) {
+  const price = priceOf(p);
+  const address = { "@type": "PostalAddress", streetAddress: p.address || undefined, addressLocality: cityOf(p.location), addressCountry: establishment?.country };
+  const geo = p.latitude != null && p.longitude != null ? { "@type": "GeoCoordinates", latitude: p.latitude, longitude: p.longitude } : undefined;
+  const image = p.photos.map((x: any) => absolute(x.url));
+  const place = {
+    "@type": PLACE_TYPES[p.type] || "Accommodation",
+    name: p.title, description: p.description, url: absolute(`/property/${p.id}`), image, address, geo,
+    numberOfBedrooms: p.bedrooms || undefined,
+    numberOfBathroomsTotal: p.bathrooms || undefined,
+    floorSize: p.area ? { "@type": "QuantitativeValue", value: p.area, unitCode: "MTK" } : undefined,
+    amenityFeature: p.amenities.map((a: string) => ({ "@type": "LocationFeatureSpecification", name: AMENITY_LABELS[a] || a, value: true })),
+  };
+  return [
+    breadcrumb([["Accueil", "/"], [cityOf(p.location), cityPath(p.location)], [p.title, `/property/${p.id}`]]),
+    establishment
+      ? { "@type": "LodgingBusiness", name: establishment.name, url: establishment.website, telephone: p.agency.phone || undefined, image, address, geo, priceRange: price.unit ? `${price.label} par ${price.unit}` : undefined, containsPlace: place }
+      : place,
+  ];
 }
 
 export default async function PropertyDetailPage({ params }: Props) {
@@ -31,30 +115,7 @@ export default async function PropertyDetailPage({ params }: Props) {
   let similarProperties: any[] = [];
 
   try {
-    property = await prisma.property.findUnique({
-      where: { id: params.id },
-      include: {
-        photos: { orderBy: { order: "asc" } },
-        agency: {
-          select: {
-            id: true,
-            name: true,
-            logoUrl: true,
-            phone: true,
-            contactEmail: true,
-            verified: true,
-          },
-        },
-        availability: {
-          where: { date: { gte: new Date() } },
-          select: { date: true, status: true },
-        },
-        reviews: {
-          include: { lead: { select: { clientName: true } } },
-          orderBy: { createdAt: "desc" },
-        },
-      },
-    });
+    property = await getProperty(params.id);
 
     if (property?.published) {
     // Biens similaires
@@ -101,10 +162,6 @@ export default async function PropertyDetailPage({ params }: Props) {
   const unavailableDates = property.availability
     .filter((d: any) => d.status === "UNAVAILABLE")
     .map((d: any) => d.date);
-  const galleryImages = property.photos.map((p: any) => ({
-    url: p.url,
-    alt: property.title,
-  }));
 
   const amenityIcons: Record<string, React.ReactNode> = {
     WiFi: <Wifi className="w-5 h-5" />,
@@ -115,10 +172,16 @@ export default async function PropertyDetailPage({ params }: Props) {
 
   const price = priceOf(property);
   const establishment = ESTABLISHMENTS[property.agencyId];
-  const baseUrl = process.env.NEXTAUTH_URL || "https://centralloc.vercel.app";
+  const baseUrl = SITE_URL;
+  const captions = new Map(establishment?.tour.flatMap((t) => t.photos.map((x) => [x.src, x.alt] as const)));
+  const galleryImages = property.photos.map((p: any, i: number) => ({
+    url: p.url,
+    alt: captions.get(p.url) || `${property.title}, photo ${i + 1}`,
+  }));
 
   return (
     <main className="bg-white">
+      <JsonLd graph={structuredData(property, establishment)} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8">
         <div className="mb-3 flex items-center justify-between">
           <Link href="/search" className="inline-flex items-center gap-1 py-2 text-sm font-medium text-muted hover:text-brand">
@@ -133,7 +196,7 @@ export default async function PropertyDetailPage({ params }: Props) {
               <p className="text-sm font-semibold text-brand">{PROPERTY_TYPES[property.type] || property.type}</p>
               <h1 className="mt-1 text-balance text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl">{property.title}</h1>
               <p className="mt-2 flex items-center gap-1 text-muted">
-                <MapPin className="h-4 w-4 flex-shrink-0" /> {property.location}
+                <MapPin className="h-4 w-4 flex-shrink-0" /> <Link href={cityPath(property.location)} className="underline-offset-4 hover:text-brand hover:underline">{property.location}</Link>
               </p>
             </div>
 

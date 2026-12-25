@@ -2,14 +2,20 @@ import { HeroPhrase } from "@/components/HeroPhrase";
 import { TypeCards } from "@/components/TypeCards";
 import { PropertyCard } from "@/components/PropertyCard";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
+import { getCities, type City } from "@/lib/cities";
+import { SITE_URL } from "@/lib/seo";
 import { ArrowUpRight } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
+// Titre et description : ceux du site, définis dans layout.tsx.
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function HomePage() {
   let featuredProperties: any[] = [];
   let popularProperties: any[] = [];
-  let areas: { location: string; _count: { _all: number } }[] = [];
+  let areas: City[] = [];
   let hasError = false;
 
   try {
@@ -33,13 +39,7 @@ export default async function HomePage() {
         orderBy: { views: "desc" },
         take: 6,
       }),
-      prisma.property.groupBy({
-        by: ["location"],
-        where: { published: true, agency: { active: true } },
-        _count: { _all: true },
-        orderBy: { _count: { location: "desc" } },
-        take: 8,
-      }),
+      getCities(),
     ])) as any;
   } catch (error) {
     console.error("Erreur chargement accueil :", error);
@@ -51,12 +51,16 @@ export default async function HomePage() {
 
   const promises = [
     { title: "Des photos sur chaque fiche", text: "Voyez le bien avant de vous déplacer." },
-    { title: "Une note sanitaire", text: "Chaque fiche affiche une note sur 5 pour l'état sanitaire." },
+    { title: "Une note sanitaire", text: "Quand un contrôle a eu lieu, sa note sur 5 et sa date figurent sur la fiche." },
     { title: "Vos distances", text: "Indiquez jusqu’à trois lieux : chaque bien affiche sa distance à vol d’oiseau." },
   ];
 
   return (
     <main>
+      <JsonLd graph={[
+        { "@type": "Organization", "@id": `${SITE_URL}/#organisation`, name: "CentralLoc", url: `${SITE_URL}/`, logo: `${SITE_URL}/logo.svg` },
+        { "@type": "WebSite", name: "CentralLoc", url: `${SITE_URL}/`, inLanguage: "fr", publisher: { "@id": `${SITE_URL}/#organisation` } },
+      ]} />
       <section className="overflow-hidden bg-ink text-white">
         <HeroPhrase />
         <TypeCards />
@@ -66,11 +70,11 @@ export default async function HomePage() {
         <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8 lg:pt-20">
           <h2 className="mb-6 text-4xl font-extrabold tracking-[-0.03em] sm:text-6xl">Où cherchez-vous ?</h2>
           <ul className="border-t-2 border-ink">
-            {areas.map((a) => (
-              <li key={a.location}>
-                <Link href={`/search?location=${encodeURIComponent(a.location)}&view=map`} className="group flex items-center gap-4 border-b border-zinc-300 py-4 transition-[padding] hover:pl-4 hover:text-brand motion-reduce:transition-none sm:py-5">
-                  <span className="min-w-0 flex-1 text-2xl font-bold tracking-tight sm:text-4xl">{a.location}</span>
-                  <span className="flex-shrink-0 text-sm text-muted sm:text-base">{a._count._all} bien{a._count._all > 1 ? "s" : ""}</span>
+            {areas.slice(0, 8).map((a) => (
+              <li key={a.slug}>
+                <Link href={`/louer/${a.slug}`} className="group flex items-center gap-4 border-b border-zinc-300 py-4 transition-[padding] hover:pl-4 hover:text-brand motion-reduce:transition-none sm:py-5">
+                  <span className="min-w-0 flex-1 text-2xl font-bold tracking-tight sm:text-4xl">{a.name}</span>
+                  <span className="flex-shrink-0 text-sm text-muted sm:text-base">{a.count} bien{a.count > 1 ? "s" : ""}</span>
                   <ArrowUpRight className="h-6 w-6 flex-shrink-0 sm:h-8 sm:w-8" aria-hidden />
                 </Link>
               </li>

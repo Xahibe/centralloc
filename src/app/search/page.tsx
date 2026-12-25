@@ -9,8 +9,18 @@ import { SearchX, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Explorer les biens" };
+// Les filtres et le tri montrent les mêmes biens : une seule adresse de référence, sauf pour les pages suivantes.
+export function generateMetadata({ searchParams }: { searchParams: SearchParams }): Metadata {
+  const page = Math.max(1, parseInt(searchParams.page || "1") || 1);
+  const filtered = Object.keys(searchParams).some((k) => k !== "page");
+  return pageMeta({
+    title: "Appartements, maisons, villas et chambres à louer",
+    description: "Parcourez les logements à louer sur CentralLoc : filtrez par ville, type et budget, puis passez de la liste à la carte.",
+    path: page > 1 && !filtered ? `/search?page=${page}` : "/search",
+  });
+}
 
 export const dynamic = "force-dynamic";
 
@@ -133,7 +143,7 @@ export default function SearchPage({ searchParams }: { searchParams: SearchParam
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="mb-6 flex flex-col gap-3 pt-2 lg:mb-8 lg:flex-row lg:items-end lg:justify-between">
           <h1 className="text-[clamp(2.75rem,12vw,6.5rem)] font-extrabold leading-[0.95] tracking-[-0.045em] text-ink">Explorer</h1>
-          <p className="max-w-sm text-muted lg:pb-3">Fixez votre budget, choisissez un type de bien, puis passez de la liste à la carte.</p>
+          <p className="max-w-sm text-muted lg:pb-3">Appartements, maisons, villas et chambres d’hôtel à louer. Fixez votre budget, puis passez de la liste à la carte.</p>
         </div>
         <Suspense><SearchPanel /></Suspense>
         <div className="mt-8">

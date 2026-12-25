@@ -1,8 +1,12 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { ProposeSteps } from "@/components/ProposeSteps";
 import { CONTACT_EMAIL } from "@/lib/contact";
 
-export const metadata: Metadata = { title: "Proposer un bien" };
+export const metadata = pageMeta({
+  title: "Proposer un bien : hôtels, résidences et agences",
+  description: "Hôtels, résidences, appart’hôtels et agences : présentez vos logements à louer sur CentralLoc en trois étapes.",
+  path: "/proposer",
+});
 
 export default function ProposePage() {
   return (

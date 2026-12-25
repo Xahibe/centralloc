@@ -7,6 +7,7 @@ import { ArrowUpRight } from "lucide-react";
 import { PlaceSearch } from "./PlaceSearch";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { EcoToggle } from "./Eco";
+import { cityOf, cityPath } from "@/lib/seo";
 import { PROPERTY_TYPES } from "@/lib/propertyLabels";
 
 export function Footer() {
@@ -43,7 +44,7 @@ export function Footer() {
         <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/25 pt-8 lg:grid-cols-4">
           {column("Chercher", [["Explorer", "/search"], ["Ma journée", "/nearby"], ["Favoris", "/favoris"]])}
           {column("Types de biens", Object.entries(PROPERTY_TYPES).map(([v, l]) => [l, `/search?type=${v}`]))}
-          {towns.length > 0 && column("Localités", towns.map((t) => [t, `/search?location=${encodeURIComponent(t)}`]))}
+          {towns.length > 0 && column("Localités", Array.from(new Set(towns.map(cityOf))).map((t) => [`Louer à ${t}`, cityPath(t)]))}
           <div>
             {column("CentralLoc", [["À propos", "/about"], ["Proposer un bien", "/proposer"]])}
             <p className="mt-3 text-sm text-white/70">Abidjan, Côte d’Ivoire</p>

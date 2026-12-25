@@ -1,11 +1,12 @@
+import { SITE_URL } from "@/lib/seo";
+
 export async function GET() {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const text = `User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/admin/
 Disallow: /api/
-Sitemap: ${baseUrl}/sitemap.xml
+Sitemap: ${SITE_URL}/sitemap.xml
 `;
   return new Response(text, {
     headers: { "Content-Type": "text/plain" },

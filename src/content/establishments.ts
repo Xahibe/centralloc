@@ -8,6 +8,8 @@ export interface Establishment {
   access: { place: string; time: string }[];
   address: string;
   website: string;
+  /** Pays, code à deux lettres. */
+  country: string;
   /** Numéro pas encore confirmé sur WhatsApp : bouton masqué. */
   hideWhatsApp?: boolean;
   tour: { title: string; photos: { src: string; alt: string; width: number; height: number }[] }[];
@@ -33,6 +35,7 @@ export const ESTABLISHMENTS: Record<string, Establishment> = {
     ],
     address: "Îlot 1505, parcelle H, rue 2521A, quartier Vedoko, Cotonou",
     website: "https://lesombrellesappart.bj/",
+    country: "BJ",
     hideWhatsApp: true,
     tour: [
       { title: "Les deux chambres", photos: [p("chambre-orange", "Chambre avec lit double, bureau et climatiseur", 1280, 960), p("chambre-bleue", "Seconde chambre avec lit double et télévision", 1280, 960), p("chambre-orange-2", "Chambre avec armoire à miroirs", 1280, 960)] },

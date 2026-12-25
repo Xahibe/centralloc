@@ -1,14 +1,18 @@
 import Link from "next/link";
-import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
+import { pageMeta } from "@/lib/seo";
 import { Facade } from "@/components/Facade";
 
-export const metadata: Metadata = { title: "À propos" };
+export const metadata = pageMeta({
+  title: "À propos",
+  description: "CentralLoc rassemble des appartements, maisons, villas et chambres d’hôtel à louer, en commençant par l’Afrique de l’Ouest.",
+  path: "/about",
+});
 
 const promises = [
   { title: "Des photos", text: "Chaque annonce présente le bien en images." },
-  { title: "Une note sanitaire", text: "Une note sur 5 figure sur chaque fiche, avec la date du contrôle lorsqu’elle est renseignée." },
-  { title: "Le loyer affiché", text: "Le loyer mensuel est indiqué avant tout contact." },
+  { title: "Une note sanitaire", text: "Quand un contrôle a eu lieu, sa note sur 5 et sa date figurent sur la fiche." },
+  { title: "Le prix affiché", text: "Le loyer au mois ou le tarif à la nuit est indiqué avant tout contact." },
 ];
 
 export default function AboutPage() {
