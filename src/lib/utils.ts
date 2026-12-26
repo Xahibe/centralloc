@@ -36,3 +36,11 @@ export function priceOf(p: { pricePerMonth?: number | null; pricePerNight?: numb
   if (p.pricePerNight) return { amount: p.pricePerNight, unit: "nuit", label: formatPrice(p.pricePerNight) };
   return { amount: 0, unit: "", label: "Prix sur demande" };
 }
+
+
+/** Nom montré en public : prénom et initiale (« Awa K. »). */
+export function publicName(name: string) {
+  const [first, ...rest] = name.trim().split(/\s+/);
+  const last = rest[rest.length - 1];
+  return last ? `${first} ${last[0].toUpperCase()}.` : first;
+}

@@ -20,9 +20,8 @@ export function SortSelect() {
         className="h-10 rounded-full border border-gray-300 bg-white px-3 text-sm text-ink outline-none focus:border-brand"
       >
         <option value="">Plus récents</option>
-        <option value="price_asc">Loyer croissant</option>
-        <option value="price_desc">Loyer décroissant</option>
-        <option value="score">Meilleure note</option>
+        <option value="price_asc">Prix croissant</option>
+        <option value="price_desc">Prix décroissant</option>
       </select>
     </label>
   );

@@ -292,9 +292,7 @@ export default async function PropertyDetailPage({ params }: Props) {
             )}
 
             {/* Avis */}
-            {property.reviews?.length > 0 && (
-              <ReviewList reviews={property.reviews} />
-            )}
+            <ReviewList reviews={property.reviews} />
 
             {/* Biens similaires */}
             {similarProperties.length > 0 && (
@@ -332,10 +330,7 @@ export default async function PropertyDetailPage({ params }: Props) {
                   )}
                 </div>
                 {!establishment?.hideWhatsApp && <WhatsAppButton phone={property.agency.phone} title={property.title} url={`${baseUrl}/property/${property.id}`} />}
-                <ContactForm
-                  propertyId={property.id}
-                  agencyId={property.agencyId}
-                />
+                <ContactForm propertyId={property.id} />
               </div>
             </div>
           </div>

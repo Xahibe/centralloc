@@ -68,6 +68,18 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
     if (confirm(`Marquer la demande de ${l.clientName} comme perdue ? Ce choix est définitif.`)) update(l, { status: "LOST" });
   };
 
+  // Lien personnel que l'administrateur envoie lui-même au client.
+  const reviewLink = (l: LeadWithRelations) => `${window.location.origin}/avis/${l.id}`;
+  const copyReviewLink = async (l: LeadWithRelations) => {
+    try {
+      await navigator.clipboard.writeText(reviewLink(l));
+      toast.success("Lien d’avis copié. Envoyez-le au client.");
+    } catch {
+      prompt("Copiez ce lien et envoyez-le au client :", reviewLink(l));
+    }
+  };
+  const canReview = (l: LeadWithRelations) => l.status === "RENTED" && !!l.property;
+
   const badge = (l: LeadWithRelations) => (
     <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS[l.status].look}`}>{STATUS[l.status].label}</span>
   );
@@ -102,6 +114,7 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
             <Button variant="ghost" className="h-12 px-6" disabled={busy} onClick={() => markLost(l)}>Perdu</Button>
           </div>
         )}
+        {canReview(l) && <Button variant="outline" className="h-12 w-full" onClick={() => copyReviewLink(l)}>Copier le lien d’avis</Button>}
         <p className="text-xs text-muted">{l.leadCode}</p>
       </div>
     );
@@ -133,7 +146,9 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
     {
       header: "Actions",
       accessor: (l: LeadWithRelations) =>
-        l.status === "SENT" && (
+        canReview(l) ? (
+          <Button size="sm" variant="outline" onClick={() => copyReviewLink(l)}>Copier le lien d’avis</Button>
+        ) : l.status === "SENT" && (
           <div className="flex gap-2">
             <Button size="sm" variant="outline" disabled={busy} onClick={() => openRent(l)}>Marquer loué</Button>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => markLost(l)}>Perdu</Button>

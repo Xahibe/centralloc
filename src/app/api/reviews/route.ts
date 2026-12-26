@@ -1,38 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { reviewSchema } from "@/lib/validations";
+import { tooManyFromIp } from "@/lib/leadGuard";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const propertyId = searchParams.get("propertyId");
-  if (!propertyId) return NextResponse.json({ error: "propertyId requis" }, { status: 400 });
-  try {
-    const { prisma } = await import("@/lib/prisma");
-    const reviews = await prisma.review.findMany({
-      where: { propertyId },
-      include: { lead: { select: { clientName: true } } },
-      orderBy: { createdAt: "desc" },
-    });
-    return NextResponse.json(reviews);
-  } catch (error) {
-    return NextResponse.json([]);
-  }
-}
-
+/** Dépôt d'un avis : réservé au client d'une location conclue, une seule fois. */
 export async function POST(request: NextRequest) {
-  const { leadId, rating, comment } = await request.json();
-  if (!leadId || !rating || rating < 1 || rating > 5) return NextResponse.json({ error: "Données invalides" }, { status: 400 });
+  const validation = reviewSchema.safeParse(await request.json().catch(() => null));
+  if (!validation.success) return NextResponse.json({ error: validation.error.issues[0]?.message || "Données invalides" }, { status: 400 });
+  const { leadId, rating, comment } = validation.data;
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  if (tooManyFromIp(`avis:${ip}`, 10)) return NextResponse.json({ error: "Trop d’essais. Réessayez plus tard." }, { status: 429 });
   try {
-    const { prisma } = await import("@/lib/prisma");
-    const lead = await prisma.lead.findUnique({ where: { id: leadId } });
-    if (!lead || lead.status !== "RENTED") return NextResponse.json({ error: "Lead non éligible" }, { status: 400 });
-    const existing = await prisma.review.findUnique({ where: { leadId } });
-    if (existing) return NextResponse.json({ error: "Avis déjà déposé" }, { status: 409 });
-    const review = await prisma.review.create({
-      data: { propertyId: lead.propertyId!, leadId, rating, comment },
-    });
-    return NextResponse.json(review, { status: 201 });
+    const lead = await prisma.lead.findUnique({ where: { id: leadId }, include: { review: { select: { id: true } } } });
+    if (!lead || lead.status !== "RENTED" || !lead.propertyId) return NextResponse.json({ error: "Ce lien ne permet pas de déposer un avis." }, { status: 400 });
+    if (lead.review) return NextResponse.json({ error: "Votre avis est déjà enregistré." }, { status: 409 });
+    await prisma.review.create({ data: { propertyId: lead.propertyId, leadId, rating, comment: comment || null } });
+    return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {
+    console.error("Erreur POST /api/reviews :", error);
     return NextResponse.json({ error: "Erreur interne" }, { status: 500 });
   }
 }

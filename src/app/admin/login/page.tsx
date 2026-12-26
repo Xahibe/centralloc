@@ -84,10 +84,11 @@ export default function AdminLoginPage() {
         {step === "credentials" && (
           <form onSubmit={handleCredentials} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">
+              <label htmlFor="l-email" className="block text-sm font-medium text-neutral-700 mb-1">
                 Email
               </label>
               <Input
+                id="l-email"
                 type="email"
                 autoComplete="username"
                 value={email}
@@ -96,10 +97,11 @@ export default function AdminLoginPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">
+              <label htmlFor="l-mdp" className="block text-sm font-medium text-neutral-700 mb-1">
                 Mot de passe
               </label>
               <Input
+                id="l-mdp"
                 type="password"
                 autoComplete="current-password"
                 value={password}
@@ -122,10 +124,11 @@ export default function AdminLoginPage() {
               Saisissez le code à 6 chiffres envoyé à votre e-mail.
             </p>
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">
+              <label htmlFor="l-code" className="block text-sm font-medium text-neutral-700 mb-1">
                 Code de connexion
               </label>
               <Input
+                id="l-code"
                 type="text"
                 inputMode="numeric"
                 pattern="[0-9]{6}"

@@ -4,12 +4,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Search, X } from "lucide-react";
 import { PROPERTY_TYPES } from "@/lib/propertyLabels";
 
-const BUDGETS = ["50000", "100000", "150000", "250000", "500000", "1000000"];
+const BUDGETS = ["25000", "50000", "100000", "150000", "250000", "500000", "1000000"];
 const FILTERS = ["q", "location", "type", "minPrice", "maxPrice", "sanitaryScore"];
 const money = (v: string) => `${Number(v).toLocaleString("fr-FR")} F`;
 
 /** Toute la recherche dans un seul bloc : texte, listes, catégories. Chaque choix s'applique aussitôt. */
-export function SearchPanel() {
+export function SearchPanel({ withScore }: { withScore: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const active = FILTERS.some((k) => params.get(k));
@@ -61,10 +61,11 @@ export function SearchPanel() {
       </form>
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-        {select("minPrice", "Loyer à partir de", BUDGETS.map((b) => [b, money(b)]))}
-        {select("maxPrice", "Loyer jusqu’à", BUDGETS.map((b) => [b, money(b)]))}
-        <div className="col-span-2 sm:col-span-1">{select("sanitaryScore", "Note sanitaire", [["3", "3 et plus"], ["4", "4 et plus"], ["5", "5 sur 5"]])}</div>
+        {select("minPrice", "Prix à partir de", BUDGETS.map((b) => [b, money(b)]))}
+        {select("maxPrice", "Prix jusqu’à", BUDGETS.map((b) => [b, money(b)]))}
+        {withScore && <div className="col-span-2 sm:col-span-1">{select("sanitaryScore", "Note sanitaire", [["3", "3 et plus"], ["4", "4 et plus"], ["5", "5 sur 5"]])}</div>}
       </div>
+      <p className="mt-2 text-xs text-muted">Prix au mois, ou à la nuit pour les séjours.</p>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-300 pt-4">
         <div role="group" aria-label="Type de bien" className="-mx-4 flex max-w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:max-w-full sm:px-0">

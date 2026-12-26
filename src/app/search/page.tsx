@@ -7,9 +7,11 @@ import { priceOf } from "@/lib/utils";
 import { StateMessage } from "@/components/StateMessage";
 import { SearchX, WifiOff } from "lucide-react";
 import Link from "next/link";
+import { PROPERTY_TYPES } from "@/lib/propertyLabels";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
+import { priceWhere, scoreWhere } from "@/lib/priceFilter";
 
 // Les filtres et le tri montrent les mêmes biens : une seule adresse de référence, sauf pour les pages suivantes.
 export function generateMetadata({ searchParams }: { searchParams: SearchParams }): Metadata {
@@ -32,9 +34,8 @@ interface SearchParams {
 async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   const page = Math.max(1, parseInt(searchParams.page || "1") || 1);
   const orderBy: any =
-    searchParams.sort === "price_asc" ? { pricePerMonth: "asc" }
-    : searchParams.sort === "price_desc" ? { pricePerMonth: "desc" }
-    : searchParams.sort === "score" ? { sanitaryScore: "desc" }
+    searchParams.sort === "price_asc" ? [{ pricePerMonth: { sort: "asc", nulls: "last" } }, { pricePerNight: { sort: "asc", nulls: "last" } }]
+    : searchParams.sort === "price_desc" ? [{ pricePerMonth: { sort: "desc", nulls: "last" } }, { pricePerNight: { sort: "desc", nulls: "last" } }]
     : { createdAt: "desc" };
   const mapView = searchParams.view === "map";
   const limit = mapView ? 60 : 9;
@@ -45,16 +46,8 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
     where.OR = [{ title: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }, { location: { contains: q, mode: "insensitive" } }];
   }
   if (searchParams.location) where.location = { contains: searchParams.location, mode: "insensitive" };
-  if (searchParams.type) where.type = searchParams.type;
-  if (searchParams.minPrice || searchParams.maxPrice) {
-    where.pricePerMonth = {};
-    if (searchParams.minPrice) where.pricePerMonth.gte = parseFloat(searchParams.minPrice);
-    if (searchParams.maxPrice) where.pricePerMonth.lte = parseFloat(searchParams.maxPrice);
-  }
-  if (searchParams.sanitaryScore) {
-    const score = parseInt(searchParams.sanitaryScore);
-    if (!isNaN(score)) where.sanitaryScore = { gte: score };
-  }
+  if (searchParams.type && searchParams.type in PROPERTY_TYPES) where.type = searchParams.type;
+  Object.assign(where, priceWhere(searchParams.minPrice, searchParams.maxPrice), scoreWhere(searchParams.sanitaryScore));
 
   try {
     const { prisma } = await import("@/lib/prisma");
@@ -137,7 +130,17 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   }
 }
 
-export default function SearchPage({ searchParams }: { searchParams: SearchParams }) {
+/** Le filtre « note sanitaire » n'apparaît que si au moins un bien a été contrôlé. */
+async function hasScores() {
+  try {
+    const { prisma } = await import("@/lib/prisma");
+    return (await prisma.property.count({ where: { published: true, agency: { active: true }, sanitaryControlDate: { not: null } } })) > 0;
+  } catch {
+    return false;
+  }
+}
+
+export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <main className="min-h-[60vh]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
@@ -145,7 +148,7 @@ export default function SearchPage({ searchParams }: { searchParams: SearchParam
           <h1 className="text-[clamp(2.75rem,12vw,6.5rem)] font-extrabold leading-[0.95] tracking-[-0.045em] text-ink">Explorer</h1>
           <p className="max-w-sm text-muted lg:pb-3">Appartements, maisons, villas et chambres d’hôtel à louer. Fixez votre budget, puis passez de la liste à la carte.</p>
         </div>
-        <Suspense><SearchPanel /></Suspense>
+        <Suspense><SearchPanel withScore={await hasScores()} /></Suspense>
         <div className="mt-8">
           <Suspense key={JSON.stringify(searchParams)} fallback={<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">{[...Array(6)].map((_, i) => <PropertyCardSkeleton key={i} />)}</div>}>
             <SearchResults searchParams={searchParams} />

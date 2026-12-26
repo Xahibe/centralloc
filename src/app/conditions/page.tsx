@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Fill, LegalPage, Section } from "@/components/LegalPage";
-import { EDITOR } from "@/content/legal";
+import { LegalPage, Section } from "@/components/LegalPage";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { pageMeta } from "@/lib/seo";
 
@@ -24,6 +23,9 @@ export default function TermsPage() {
       <Section title="Aucun paiement sur le site">
         <p>CentralLoc n’encaisse aucun paiement en ligne. Si quelqu’un vous demande de l’argent au nom de CentralLoc, ne payez pas et prévenez-nous à <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
       </Section>
+      <Section title="Avis des clients">
+        <p>Seul un client dont la location a été confirmée peut laisser un avis, une fois par location. Nous ne modifions pas les avis. Nous retirons ceux qui sont injurieux, hors sujet ou qui révèlent des informations privées.</p>
+      </Section>
       <Section title="Contenu des annonces">
         <p>Les établissements fournissent les descriptions, les photos et les équipements, et répondent de leur exactitude. Nous corrigeons ou retirons une annonce fausse dès que nous en avons connaissance. Les distances de « Ma journée » sont calculées à vol d’oiseau : le trajet réel est plus long.</p>
       </Section>
@@ -36,8 +38,8 @@ export default function TermsPage() {
       <Section title="Vos données">
         <p>Elles sont traitées comme l’explique la <Link href="/confidentialite">politique de confidentialité</Link>.</p>
       </Section>
-      <Section title="Modifications et droit applicable">
-        <p>Ces conditions peuvent évoluer ; la date en haut de page indique la dernière version. Droit applicable : <Fill value={EDITOR.law} label="pays" />, sans vous priver des protections obligatoires de votre pays. En cas de désaccord, écrivez-nous d’abord pour chercher une solution.</p>
+      <Section title="Modifications">
+        <p>Ces conditions peuvent évoluer ; la date en haut de page indique la dernière version. En cas de désaccord, écrivez-nous d’abord pour chercher une solution.</p>
       </Section>
     </LegalPage>
   );

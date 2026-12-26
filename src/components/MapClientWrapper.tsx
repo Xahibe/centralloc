@@ -59,12 +59,14 @@ export function MapClientWrapper({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        <Marker position={[latitude, longitude]} icon={redIcon} />
+        <Marker position={[latitude, longitude]} icon={redIcon} title={title} alt={title} />
         {similarMarkers.map((m, idx) => (
           <Marker
             key={idx}
             position={[m.latitude, m.longitude]}
             icon={blueIcon}
+            title={m.title}
+            alt={m.title}
           />
         ))}
       </MapContainer>

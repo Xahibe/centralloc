@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { LEGAL_UPDATED } from "@/content/legal";
 
+const LEGAL_UPDATED = "26 décembre 2026";
 const PAGES = [
   ["/confidentialite", "Confidentialité"],
   ["/mentions-legales", "Mentions légales"],
@@ -30,9 +30,4 @@ export function Section({ title, children }: { title: string; children: React.Re
       <div className="space-y-3 leading-relaxed text-gray-700 [&_a]:font-semibold [&_a]:text-brand [&_a]:underline [&_li]:mt-2 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-5">{children}</div>
     </section>
   );
-}
-
-/** Valeur fournie par l'éditeur, ou repère bien visible si elle manque. */
-export function Fill({ value, label }: { value: string; label: string }) {
-  return value ? <>{value}</> : <mark className="rounded bg-yellow-200 px-1 text-ink">[à compléter : {label}]</mark>;
 }

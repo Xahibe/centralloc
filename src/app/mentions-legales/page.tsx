@@ -1,5 +1,4 @@
-import { Fill, LegalPage, Section } from "@/components/LegalPage";
-import { EDITOR } from "@/content/legal";
+import { LegalPage, Section } from "@/components/LegalPage";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { SITE_URL, pageMeta } from "@/lib/seo";
 
@@ -7,24 +6,11 @@ const path = "/mentions-legales";
 export const metadata = pageMeta({ title: "Mentions légales", description: "Éditeur, contact et hébergement du site CentralLoc.", path });
 
 export default function LegalNoticePage() {
-  const rows: [string, React.ReactNode][] = [
-    ["Nom", <Fill key="n" value={EDITOR.name} label="nom ou raison sociale" />],
-    ["Statut", <Fill key="f" value={EDITOR.form} label="forme juridique" />],
-    ["Adresse", <Fill key="a" value={EDITOR.address} label="adresse complète" />],
-    ["Téléphone", <Fill key="p" value={EDITOR.phone} label="téléphone" />],
-    ["E-mail", <a key="e" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>],
-    ["Registre du commerce", <Fill key="r" value={EDITOR.register} label="numéro RCCM ou « non immatriculé »" />],
-    ["Identifiant fiscal", <Fill key="t" value={EDITOR.taxId} label="numéro ou « non assujetti »" />],
-    ["Responsable de la publication", <Fill key="d" value={EDITOR.publisher} label="nom et prénom" />],
-  ];
   return (
     <LegalPage title="Mentions légales" path={path} intro={`Qui édite et héberge ${SITE_URL.replace(/^https?:\/\//, "")}.`}>
       <Section title="Éditeur du site">
-        <dl>
-          {rows.map(([k, v]) => (
-            <div key={k} className="grid gap-1 border-b border-zinc-200 py-3 sm:grid-cols-[14rem_1fr]"><dt className="text-muted">{k}</dt><dd className="min-w-0 break-words font-medium text-ink">{v}</dd></div>
-          ))}
-        </dl>
+        <p>CentralLoc, plateforme d’annonces de logements à louer.</p>
+        <p>Contact : <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
       </Section>
       <Section title="Hébergement">
         <p>Site : Vercel Inc., États-Unis, <a href="https://vercel.com" rel="noopener noreferrer">vercel.com</a>.</p>

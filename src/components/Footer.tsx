@@ -45,10 +45,7 @@ export function Footer() {
           {column("Chercher", [["Explorer", "/search"], ["Ma journée", "/nearby"], ["Favoris", "/favoris"]])}
           {column("Types de biens", Object.entries(PROPERTY_TYPES).map(([v, l]) => [l, `/search?type=${v}`]))}
           {towns.length > 0 && column("Localités", Array.from(new Set(towns.map(cityOf))).map((t) => [`Louer à ${t}`, cityPath(t)]))}
-          <div>
-            {column("CentralLoc", [["À propos", "/about"], ["Proposer un bien", "/proposer"]])}
-            <p className="mt-3 text-sm text-white/70">Abidjan, Côte d’Ivoire</p>
-          </div>
+          {column("CentralLoc", [["À propos", "/about"], ["Proposer un bien", "/proposer"]])}
         </div>
         <div className="mt-10 max-w-xl text-ink"><PlaceSearch /></div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/25 pt-5 text-xs text-white/70">

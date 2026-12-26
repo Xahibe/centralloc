@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { priceWhere, scoreWhere } from "@/lib/priceFilter";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ export async function GET(request: NextRequest) {
     // Paramètre ids : liste d'IDs séparés par des virgules
     const idsParam = searchParams.get("ids");
     if (idsParam) {
-      const ids = idsParam.split(",");
+      const ids = idsParam.split(",").slice(0, 100);
       const properties = await prisma.property.findMany({
         where: { id: { in: ids }, published: true, agency: { active: true } },
         include: {
@@ -25,17 +26,8 @@ export async function GET(request: NextRequest) {
     // Filtres classiques
     const location = searchParams.get("location") || undefined;
     const type = searchParams.get("type") || undefined;
-    const minPrice = searchParams.get("minPrice")
-      ? parseFloat(searchParams.get("minPrice")!)
-      : undefined;
-    const maxPrice = searchParams.get("maxPrice")
-      ? parseFloat(searchParams.get("maxPrice")!)
-      : undefined;
-    const sanitaryScore = searchParams.get("sanitaryScore")
-      ? parseInt(searchParams.get("sanitaryScore")!)
-      : undefined;
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "9");
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1") || 1);
+    const limit = Math.min(60, Math.max(1, parseInt(searchParams.get("limit") || "9") || 9));
 
     const where: any = {
       published: true,
@@ -43,14 +35,7 @@ export async function GET(request: NextRequest) {
     };
     if (location) where.location = { contains: location, mode: "insensitive" };
     if (type) where.type = type;
-    if (minPrice !== undefined || maxPrice !== undefined) {
-      where.pricePerMonth = {};
-      if (minPrice !== undefined) where.pricePerMonth.gte = minPrice;
-      if (maxPrice !== undefined) where.pricePerMonth.lte = maxPrice;
-    }
-    if (sanitaryScore !== undefined && !isNaN(sanitaryScore)) {
-      where.sanitaryScore = { gte: sanitaryScore };
-    }
+    Object.assign(where, priceWhere(searchParams.get("minPrice"), searchParams.get("maxPrice")), scoreWhere(searchParams.get("sanitaryScore")));
 
     const [properties, total] = await Promise.all([
       prisma.property.findMany({
