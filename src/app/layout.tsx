@@ -1,6 +1,8 @@
  import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 // @ts-ignore
+import "leaflet/dist/leaflet.css";
+// @ts-ignore
 import "./globals.css";
 import { SITE_URL } from "@/lib/seo";
 import { Providers } from "./providers";
@@ -31,7 +33,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -40,7 +42,7 @@ export default function RootLayout({
     <html lang="fr" className={jakarta.variable}>
       <body className="min-h-screen bg-white font-sans text-ink antialiased flex flex-col">
         <Providers>
-          <EcoProvider eco={cookies().get("eco")?.value === "1"}>
+          <EcoProvider eco={(await cookies()).get("eco")?.value === "1"}>
             <ConditionalHeader />
             <div className="flex-1">{children}</div>
             <Footer />

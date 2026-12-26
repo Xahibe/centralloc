@@ -3,10 +3,11 @@ import { PropertyForm } from "./PropertyForm";
 export const dynamic = "force-dynamic";
 
 interface Props {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
-export default async function PropertyEditPage({ params }: Props) {
+export default async function PropertyEditPage(props: Props) {
+  const params = await props.params;
   try {
     const { prisma } = await import("@/lib/prisma");
     let property = null;

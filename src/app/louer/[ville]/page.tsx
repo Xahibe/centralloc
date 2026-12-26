@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 const PLURALS: Record<string, string> = { APARTMENT: "appartements", HOUSE: "maisons", VILLA: "villas", HOTEL_ROOM: "chambres d’hôtel" };
 
-interface Props { params: { ville: string } }
+interface Props { params: Promise<{ ville: string }> }
 
 const load = cache(async (slug: string) => {
   const city = (await getCities()).find((c) => c.slug === slug);
@@ -45,7 +45,8 @@ const load = cache(async (slug: string) => {
   return { city, properties, summary, title };
 });
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const data = await load(params.ville);
   if (!data) notFound();
   return pageMeta({
@@ -55,7 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function CityPage({ params }: Props) {
+export default async function CityPage(props: Props) {
+  const params = await props.params;
   const data = await load(params.ville);
   if (!data) notFound();
   const { city, properties, summary } = data;

@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { prisma } = await import("@/lib/prisma");
   const { getServerSession } = await import("next-auth");
   const { authOptions } = await import("@/lib/auth");
@@ -68,7 +69,8 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 }
 
 /** Afficher ou masquer un bien sur le site, sans toucher au reste de la fiche. */
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { prisma } = await import("@/lib/prisma");
   const { getServerSession } = await import("next-auth");
   const { authOptions } = await import("@/lib/auth");
@@ -95,7 +97,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { prisma } = await import("@/lib/prisma");
   const { getServerSession } = await import("next-auth");
   const { authOptions } = await import("@/lib/auth");

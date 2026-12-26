@@ -55,7 +55,7 @@ const getProperty = cache((id: string): Promise<any> =>
 );
 
 interface Props {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 const describe = (p: any) => {
@@ -68,7 +68,8 @@ const describe = (p: any) => {
   return `${PROPERTY_TYPES[p.type] || p.type} à louer à ${p.location}${facts.length ? ` : ${facts.join(", ")}` : ""}. ${price.unit ? `${price.label} par ${price.unit}` : price.label}. Photos et disponibilités sur CentralLoc.`;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   let p: any;
   try {
     p = await getProperty(params.id);
@@ -110,7 +111,8 @@ function structuredData(p: any, establishment?: Establishment) {
   ];
 }
 
-export default async function PropertyDetailPage({ params }: Props) {
+export default async function PropertyDetailPage(props: Props) {
+  const params = await props.params;
   let property: any = null;
   let similarProperties: any[] = [];
 

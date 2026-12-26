@@ -48,7 +48,7 @@ export async function sendLeadEmails(data: LeadEmail): Promise<boolean> {
     return false;
   }
   const from = `"CentralLoc" <${process.env.SMTP_USER}>`;
-  const central = process.env.CENTRALLOC_EMAIL || "contact@centraloc.com";
+  const central = process.env.CENTRALLOC_EMAIL || "service@centralloc.site";
   const details = table([
     ["Référence", data.leadCode],
     ["Bien", data.propertyTitle],

@@ -14,7 +14,8 @@ import { pageMeta } from "@/lib/seo";
 import { priceWhere, scoreWhere } from "@/lib/priceFilter";
 
 // Les filtres et le tri montrent les mêmes biens : une seule adresse de référence, sauf pour les pages suivantes.
-export function generateMetadata({ searchParams }: { searchParams: SearchParams }): Metadata {
+export async function generateMetadata(props: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const page = Math.max(1, parseInt(searchParams.page || "1") || 1);
   const filtered = Object.keys(searchParams).some((k) => k !== "page");
   return pageMeta({
@@ -140,7 +141,8 @@ async function hasScores() {
   }
 }
 
-export default async function SearchPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function SearchPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   return (
     <main className="min-h-[60vh]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">

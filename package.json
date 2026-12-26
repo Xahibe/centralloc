@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed",
@@ -32,15 +32,15 @@
     "formidable": "^3.5.4",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.441.0",
-    "next": "^14.2.15",
-    "next-auth": "^4.24.7",
-    "nodemailer": "^7.0.13",
-    "react": "^18.3.1",
-    "react-day-picker": "^8.10.1",
-    "react-dom": "^18.3.1",
+    "next": "^16.5.3",
+    "next-auth": "^4.24.15",
+    "nodemailer": "^11.4.0",
+    "react": "^19.3.1",
+    "react-day-picker": "^8.10.2",
+    "react-dom": "^19.3.1",
     "react-dropzone": "^15.0.0",
     "react-hook-form": "^7.53.0",
-    "react-leaflet": "^4.2.1",
+    "react-leaflet": "^5.0.0",
     "sonner": "^1.7.0",
     "tailwind-merge": "^2.5.2",
     "zod": "^3.23.8"
@@ -49,9 +49,9 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/leaflet": "^1.9.14",
     "@types/node": "^22.5.5",
-    "@types/nodemailer": "^6.4.16",
-    "@types/react": "^18.3.8",
-    "@types/react-dom": "^18.3.0",
+    "@types/nodemailer": "^6.4.24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "autoprefixer": "^10.4.20",
     "eslint": "^10.5.0",
     "postcss": "^8.4.47",
@@ -59,5 +59,10 @@
     "tailwindcss": "^3.4.13",
     "tsx": "^4.19.1",
     "typescript": "^5.6.2"
+  },
+  "overrides": {
+    "next-auth": {
+      "nodemailer": "$nodemailer"
+    }
   }
 }

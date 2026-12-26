@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 // Lien personnel : jamais dans un moteur de recherche.
 export const metadata: Metadata = { title: "Donner votre avis", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
-export default async function ReviewPage({ params }: { params: { id: string } }) {
+export default async function ReviewPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const lead = await prisma.lead.findUnique({
     where: { id: params.id },
     select: { id: true, status: true, clientName: true, property: { select: { id: true, title: true } }, review: { select: { id: true } } },

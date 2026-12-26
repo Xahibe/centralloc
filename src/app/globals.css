@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import "leaflet/dist/leaflet.css";
-
 /* Police de secours */
 body {
   font-family: var(--font-jakarta), system-ui, sans-serif;

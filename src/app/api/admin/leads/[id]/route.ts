@@ -5,8 +5,8 @@ export const dynamic = "force-dynamic";
 /** Mise à jour du statut d'une demande : « loué » ou « perdu ». */
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+  props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   try {
     const { getServerSession } = await import("next-auth");
     const { authOptions } = await import("@/lib/auth");
