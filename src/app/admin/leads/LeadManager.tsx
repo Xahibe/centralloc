@@ -25,6 +25,20 @@ const STATUS = {
 };
 
 const today = () => new Date().toLocaleDateString("en-CA");
+const nightsBetween = (a: string, b: string) => (a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 86400000) : 0);
+/** Dates de la demande (« 02/01/2027 → 05/01/2027 » ou « 2027-01-02 → … »), au format des champs date. */
+const askedDates = (s: string | null) =>
+  (s || "").split("→").map((d) => {
+    const t = d.trim();
+    const fr = t.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    return fr ? `${fr[3]}-${fr[2]}-${fr[1]}` : /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : "";
+  });
+const money = (n: number) => `${new Intl.NumberFormat("fr-FR").format(n)} F CFA`;
+const rentedText = (l: Location) =>
+  l.stayTotal != null
+    ? `du ${frDay(l.leaseStartDate)} au ${frDay(l.leaseEndDate!)}, ${money(l.stayTotal)}`
+    : `depuis le ${frDay(l.leaseStartDate)}, ${money(l.monthlyRent)} par mois`;
+const frDay = (d: Date | string) => new Date(d).toLocaleDateString("fr-FR", { timeZone: "UTC" });
 
 export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[] }) {
   const router = useRouter();
@@ -32,19 +46,33 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
   const [renting, setRenting] = useState<LeadWithRelations | null>(null);
   const [rent, setRent] = useState("");
   const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [stay, setStay] = useState(false);
   const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState("");
 
   // Les nouvelles demandes arrivent quand la page se recharge en arrière-plan.
   useEffect(() => setLeads(initialLeads), [initialLeads]);
 
+  /** Passe d'un mode à l'autre et propose un montant, toujours modifiable. */
+  const choose = (l: LeadWithRelations, nightly: boolean, from: string, to: string) => {
+    const nights = nightsBetween(from, to);
+    const price = nightly ? (l.property?.pricePerNight || 0) * Math.max(0, nights) : l.property?.pricePerMonth || 0;
+    setStay(nightly);
+    setStartDate(from);
+    setEndDate(to);
+    setRent(price ? String(price) : "");
+  };
+  const nights = nightsBetween(startDate, endDate);
+
   const openRent = (l: LeadWithRelations) => {
-    setRent(l.property?.pricePerMonth ? String(l.property.pricePerMonth) : "");
-    setStartDate(today());
+    const nightly = !!l.property?.pricePerNight && !l.property.pricePerMonth;
+    const [from, to] = askedDates(l.desiredDates);
+    choose(l, nightly, from || today(), to || "");
     setRenting(l);
   };
 
-  const update = async (lead: LeadWithRelations, body: { status: "RENTED" | "LOST"; monthlyRent?: number; leaseStartDate?: string }) => {
+  const update = async (lead: LeadWithRelations, body: { status: "RENTED" | "LOST"; monthlyRent?: number; stayTotal?: number; leaseStartDate?: string; leaseEndDate?: string }) => {
     setBusy(true);
     try {
       const res = await fetch(`/api/admin/leads/${lead.id}`, {
@@ -99,6 +127,7 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
         </div>
         <p className="text-ink">{title}<span className="block text-muted">{l.agency.name}</span></p>
         {l.desiredDates && <p><span className="text-muted">Dates : </span>{l.desiredDates}</p>}
+        {l.location && <p><span className="text-muted">{l.location.stayTotal != null ? "Séjour : " : "Bail : "}</span>{rentedText(l.location)}</p>}
         {l.message && <p className="whitespace-pre-line break-words rounded-xl bg-surface p-3 text-ink">{l.message}</p>}
         {(l.clientPhone || l.clientEmail) && (
           <div className="flex gap-2">
@@ -142,7 +171,7 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
         </div>
       ),
     },
-    { header: "Statut", accessor: badge },
+    { header: "Statut", accessor: (l: LeadWithRelations) => <>{badge(l)}{l.location && <span className="mt-1 block text-xs text-muted">{rentedText(l.location)}</span>}</> },
     {
       header: "Actions",
       accessor: (l: LeadWithRelations) =>
@@ -194,26 +223,42 @@ export function LeadManager({ initialLeads }: { initialLeads: LeadWithRelations[
             <DialogTitle className="pr-8 text-xl font-bold">Marquer loué</DialogTitle>
             <p className="text-sm text-muted">{renting?.clientName} · {renting?.property?.title}</p>
           </DialogHeader>
-          {renting?.property && !renting.property.pricePerMonth && (
-            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-              Ce bien est affiché à la nuit. Le suivi des commissions calcule seulement des loyers mensuels.
-            </p>
-          )}
+          <div role="group" aria-label="Type de location" className="grid grid-cols-2 gap-2">
+            {[[true, "Séjour à la nuit"], [false, "Location au mois"]].map(([v, label]) => (
+              <button key={String(v)} type="button" aria-pressed={stay === v} onClick={() => renting && choose(renting, v as boolean, startDate, endDate)}
+                className={`h-12 rounded-xl border text-sm font-semibold ${stay === v ? "border-ink bg-ink text-white" : "border-zinc-300"}`}>{label}</button>
+            ))}
+          </div>
           <form
             className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
-              if (renting) update(renting, { status: "RENTED", monthlyRent: parseFloat(rent), leaseStartDate: startDate });
+              if (!renting) return;
+              if (stay && nights < 1) return void toast.error("Le départ doit suivre l’arrivée.");
+              update(renting, stay
+                ? { status: "RENTED", stayTotal: parseFloat(rent), leaseStartDate: startDate, leaseEndDate: endDate }
+                : { status: "RENTED", monthlyRent: parseFloat(rent), leaseStartDate: startDate });
             }}
           >
+            <div className={stay ? "grid grid-cols-2 gap-3" : ""}>
+              <label className="block min-w-0 text-sm font-medium">
+                {stay ? "Arrivée" : "Début du bail"}
+                <Input type="date" required value={startDate} onChange={(e) => (stay && renting ? choose(renting, true, e.target.value, endDate) : setStartDate(e.target.value))} className="mt-1 h-12 px-3 text-base" />
+              </label>
+              {stay && (
+                <label className="block min-w-0 text-sm font-medium">
+                  Départ
+                  <Input type="date" required min={startDate || undefined} value={endDate} onChange={(e) => renting && choose(renting, true, startDate, e.target.value)} className="mt-1 h-12 px-3 text-base" />
+                </label>
+              )}
+            </div>
             <label className="block text-sm font-medium">
-              Loyer mensuel (F CFA)
+              {stay ? "Montant total du séjour (F CFA)" : "Loyer mensuel (F CFA)"}
               <Input type="number" inputMode="numeric" min={1} required value={rent} onChange={(e) => setRent(e.target.value)} className="mt-1 h-12 text-base" />
             </label>
-            <label className="block text-sm font-medium">
-              Début du bail
-              <Input type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} className="mt-1 h-12 text-base" />
-            </label>
+            {stay && nights > 0 && (
+              <p className="text-sm text-muted">{nights} nuit{nights > 1 ? "s" : ""}. Ces dates seront barrées sur l’annonce.</p>
+            )}
             <Button type="submit" className="h-12 w-full shadow-none" disabled={busy}>{busy ? "Enregistrement…" : "Confirmer"}</Button>
           </form>
         </DialogContent>

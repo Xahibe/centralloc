@@ -124,7 +124,10 @@ model Location {
   id               String           @id @default(cuid())
   leadId           String           @unique
   lead             Lead             @relation(fields: [leadId], references: [id])
+  /// Loyer mensuel ; 0 pour un séjour à la nuit.
   monthlyRent      Float
+  /// Montant total du séjour ; vide pour une location au mois.
+  stayTotal        Float?
   leaseStartDate   DateTime
   leaseEndDate     DateTime?
   commissionMonths Int              @default(12)
