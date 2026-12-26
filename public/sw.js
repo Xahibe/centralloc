@@ -64,19 +64,34 @@ async function cacheFirst(request) {
   return response;
 }
 
-// Notification push (préparation)
+// Notifications de l'application de gestion
 self.addEventListener("push", (event) => {
-  const data = event.data?.json() || {};
-  const options = {
-    body: data.body || "Nouvelle disponibilité sur CentralLoc",
-    icon: "/icons/icon-192x192.png",
-    badge: "/icons/icon-72x72.png",
-    data: { url: data.url || "/" },
-  };
-  event.waitUntil(self.registration.showNotification(data.title || "CentralLoc", options));
+  let data = {};
+  try {
+    data = event.data.json();
+  } catch {}
+  event.waitUntil(
+    self.registration.showNotification(data.title || "CentralLoc", {
+      body: data.body || "Ouvrez l’application pour voir les nouveautés.",
+      icon: "/icons/gestion-192x192.png",
+      badge: "/icons/icon-72x72.png",
+      tag: data.tag,
+      lang: "fr",
+      data: { url: data.url || "/admin" },
+    })
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(clients.openWindow(event.notification.data.url));
+  const url = new URL(event.notification.data?.url || "/admin", self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (list) => {
+      const open = list.find((c) => new URL(c.url).pathname.startsWith("/admin"));
+      if (!open) return clients.openWindow(url.href);
+      await open.focus();
+      return open.navigate(url.href).catch(() => clients.openWindow(url.href));
+    })
+  );
 });

@@ -7,6 +7,7 @@ import { signOut } from "next-auth/react";
 import { ArrowLeft, BarChart3, Building2, Download, ExternalLink, Home, LayoutDashboard, LogOut, Map, MoreHorizontal, Plus, Receipt, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import Image from "next/image";
+import { NotificationToggle } from "./NotificationToggle";
 import { SHEET } from "./sheet";
 
 const MORE = [
@@ -113,6 +114,7 @@ export function AdminTabBar({ pending, email }: { pending: number; email: string
                     <Link href={m.href} className={row}><m.icon className="h-5 w-5 text-muted" aria-hidden /> {m.label}</Link>
                   </li>
                 ))}
+                <li><NotificationToggle className={row} /></li>
                 {install && (
                   <li>
                     <button className={`${row} text-brand`} onClick={async () => { await install.prompt(); setInstall(null); setMore(false); }}>

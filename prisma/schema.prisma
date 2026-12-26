@@ -220,3 +220,18 @@ model AdminAction {
 
   @@index([adminId, createdAt])
 }
+/// Téléphones de l'administrateur qui reçoivent une notification à chaque demande.
+model PushSubscription {
+  id         String   @id @default(cuid())
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  adminEmail String
+  createdAt  DateTime @default(now())
+}
+
+/// Clés créées par le site lui-même (notifications). Jamais envoyées au navigateur.
+model AppSecret {
+  key   String @id
+  value String
+}

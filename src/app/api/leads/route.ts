@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { leadSchema } from "@/lib/validations";
 import { sendLeadEmails } from "@/lib/emailService";
+import { notifyAdmins } from "@/lib/push";
 import { tooManyFromIp, tooManyLeads } from "@/lib/leadGuard";
 
 export const dynamic = "force-dynamic";
@@ -43,10 +44,15 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    // Ni nom ni téléphone dans la notification : elle s'affiche écran verrouillé.
+    const pushed = notifyAdmins({
+      title: "Nouvelle demande", body: desiredDates ? `${property.title}\n${desiredDates}` : property.title, url: "/admin/leads", tag: leadCode,
+    });
     const emailSent = await sendLeadEmails({
       leadCode, clientName: data.clientName, clientEmail, clientPhone, desiredDates, message: data.message || "",
       propertyTitle: property.title, propertyId: property.id, agencyName: agency.name, agencyEmail: agency.leadEmail,
     });
+    await pushed;
     if (emailSent) await prisma.lead.update({ where: { id: lead.id }, data: { emailSent } });
 
     return NextResponse.json({ success: true, leadCode }, { status: 201 });
