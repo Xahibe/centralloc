@@ -53,6 +53,11 @@ export function Footer() {
         <div className="mt-10 max-w-xl text-ink"><PlaceSearch /></div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/25 pt-5 text-xs text-white/70">
           <p>&copy; {new Date().getFullYear()} CentralLoc. Tous droits réservés.</p>
+          <nav aria-label="Textes légaux" className="flex flex-wrap gap-x-5">
+            {[["Confidentialité", "/confidentialite"], ["Mentions légales", "/mentions-legales"], ["Conditions d’utilisation", "/conditions"]].map(([label, href]) => (
+              <Link key={href} href={href} className="inline-flex min-h-11 items-center hover:underline">{label}</Link>
+            ))}
+          </nav>
           <EcoToggle />
         </div>
       </div>

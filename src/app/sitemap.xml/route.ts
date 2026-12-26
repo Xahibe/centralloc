@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 const day = (d: Date) => d.toISOString().split("T")[0];
 
 export async function GET() {
-  const pages: { path: string; lastmod?: string }[] = ["/", "/search", "/nearby", "/about", "/proposer"].map((path) => ({ path }));
+  const pages: { path: string; lastmod?: string }[] = ["/", "/search", "/nearby", "/about", "/proposer", "/confidentialite", "/mentions-legales", "/conditions"].map((path) => ({ path }));
   let complete = true;
   try {
     // Lecture directe de la base : l'ancien appel à l'API du site pouvait échouer et vider la liste.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -164,6 +165,9 @@ export function ContactForm({ propertyId, agencyId }: ContactFormProps) {
       <Button type="submit" disabled={isSubmitting} className="w-full" size="lg">
         {isSubmitting ? "Envoi..." : "Contacter l'agence"}
       </Button>
+      <p className="text-xs leading-relaxed text-muted">
+        CentralLoc utilise ces informations pour traiter votre demande et les transmettre à l’établissement. Vous pouvez les faire corriger ou effacer : voir la <Link href="/confidentialite" className="font-semibold text-brand underline">politique de confidentialité</Link>.
+      </p>
     </form>
   );
 }
