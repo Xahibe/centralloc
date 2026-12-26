@@ -6,11 +6,8 @@ export const prisma =
   globalForPrisma.prisma ||
   new PrismaClient({
     log: [],
-    datasources: {
-      db: {
-        url: process.env.DATABASE_URL,
-      },
-    },
+    // L'adresse vient de DATABASE_URL (schema.prisma), lue à la première requête :
+    // la construction du site réussit donc même sans elle.
   });
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
