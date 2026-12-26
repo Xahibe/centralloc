@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Building2, Home, Users, Receipt, Map, LogOut, Menu, X, BarChart3, ExternalLink } from "lucide-react";
+import { LayoutDashboard, Building2, Home, Users, Receipt, Map, LogOut, BarChart3, ExternalLink } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
@@ -28,19 +27,14 @@ const groups = [
   },
 ];
 
+/** Menu latéral de l’administration sur ordinateur. Sur téléphone : AdminTabBar. */
 export function AdminSidebar() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => setOpen(false), [pathname]);
 
   const content = (
     <div className="flex h-full flex-col bg-surface">
       <div className="flex items-center justify-between p-4">
         <Logo />
-        <button onClick={() => setOpen(false)} className="lg:hidden rounded-full p-2" aria-label="Fermer le menu">
-          <X className="h-5 w-5" />
-        </button>
       </div>
       <nav className="flex-1 overflow-y-auto px-3" aria-label="Administration">
         {groups.map((group, i) => (
@@ -77,23 +71,5 @@ export function AdminSidebar() {
     </div>
   );
 
-  return (
-    <>
-      <div className="lg:hidden sticky top-0 z-30 flex items-center gap-2 border-b border-zinc-200 bg-white px-3 py-2">
-        <button onClick={() => setOpen(true)} className="rounded-full p-2" aria-label="Ouvrir le menu" aria-expanded={open}>
-          <Menu className="h-5 w-5" />
-        </button>
-        <Logo />
-      </div>
-
-      <aside className="hidden lg:block sticky top-0 h-screen w-60 flex-shrink-0 border-r border-zinc-200">{content}</aside>
-
-      {open && (
-        <div className="lg:hidden fixed inset-0 z-50">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 w-64 shadow-xl">{content}</div>
-        </div>
-      )}
-    </>
-  );
+  return <aside className="hidden lg:block sticky top-0 h-screen w-60 flex-shrink-0 border-r border-zinc-200">{content}</aside>;
 }

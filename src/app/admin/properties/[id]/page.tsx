@@ -15,7 +15,7 @@ export default async function PropertyEditPage({ params }: Props) {
         where: { id: params.id },
         include: {
           photos: { orderBy: { order: "asc" } },
-          availability: { where: { date: { gte: new Date() } } },
+          availability: { where: { status: "UNAVAILABLE", date: { gte: new Date(new Date().toISOString().slice(0, 10)) } } },
         },
       });
       if (!property) return <p className="text-red-500">Bien introuvable.</p>;

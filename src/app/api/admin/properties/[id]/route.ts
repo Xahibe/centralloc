@@ -39,23 +39,18 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       },
     });
 
-    const photos = formData.getAll("photos") as File[];
-    if (photos.length > 0 && photos[0].size > 0) {
-      await prisma.photo.deleteMany({ where: { propertyId: property.id } });
-      let order = 0;
-      for (const photo of photos) {
-        if (photo && photo.size > 0) {
-          const buffer = Buffer.from(await photo.arrayBuffer());
-          const base64 = `data:${photo.type};base64,${buffer.toString("base64")}`;
-          try {
-            const { cloudinary } = await import("@/lib/cloudinary");
-            const result = await cloudinary.uploader.upload(base64, { folder: "centraloc" });
-            await prisma.photo.create({ data: { propertyId: property.id, url: result.secure_url, order } });
-            order++;
-          } catch (uploadError) { console.error(uploadError); }
-        }
-      }
-    }
+    // Les photos s'ajoutent aux existantes ; seules celles retirées à l'écran sont effacées.
+    const { addPhotos } = await import("@/lib/propertyPhotos");
+    const removed = formData.getAll("removedPhotoIds") as string[];
+    if (removed.length) await prisma.photo.deleteMany({ where: { id: { in: removed }, propertyId: property.id } });
+    const failedPhotos = await addPhotos(property.id, formData.getAll("photos") as File[]);
+
+    const startOfDay = new Date(new Date().toISOString().slice(0, 10));
+    const dates = [...new Set(formData.getAll("unavailableDates") as string[])].map((d) => new Date(d)).filter((d) => d >= startOfDay);
+    await prisma.$transaction([
+      prisma.availability.deleteMany({ where: { propertyId: property.id, status: "UNAVAILABLE", date: { gte: startOfDay } } }),
+      prisma.availability.createMany({ data: dates.map((date) => ({ propertyId: property.id, date, status: "UNAVAILABLE" as const })), skipDuplicates: true }),
+    ]);
 
     await logAdminAction(session, req, {
       action: "property.update",
@@ -65,10 +60,38 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       after: property as never,
     });
 
-    return NextResponse.json({ success: true, property });
+    return NextResponse.json({ success: true, property, failedPhotos });
   } catch (error: any) {
     console.error(error);
     return NextResponse.json({ error: error.message || "Erreur interne" }, { status: 500 });
+  }
+}
+
+/** Afficher ou masquer un bien sur le site, sans toucher au reste de la fiche. */
+export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+  const { prisma } = await import("@/lib/prisma");
+  const { getServerSession } = await import("next-auth");
+  const { authOptions } = await import("@/lib/auth");
+  const { logAdminAction } = await import("@/lib/auditLog");
+  const session = await getServerSession(authOptions);
+  if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+  const { published } = await req.json().catch(() => ({}));
+  if (typeof published !== "boolean") return NextResponse.json({ error: "Données invalides" }, { status: 400 });
+  try {
+    const before = await prisma.property.findUnique({ where: { id: params.id }, select: { published: true } });
+    if (!before) return NextResponse.json({ error: "Bien introuvable" }, { status: 404 });
+    await prisma.property.update({ where: { id: params.id }, data: { published } });
+    await logAdminAction(session, req, {
+      action: published ? "property.publish" : "property.unpublish",
+      entity: "Property",
+      entityId: params.id,
+      before,
+      after: { published },
+    });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json({ error: "Erreur interne" }, { status: 500 });
   }
 }
 

@@ -13,6 +13,7 @@ import { FileUpload } from "@/components/FileUpload";
 import { Calendar } from "@/components/ui/calendar";
 import { toast } from "sonner";
 import { fr } from "date-fns/locale";
+import { LocateFixed } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
 const MapPicker = dynamic(
@@ -34,6 +35,13 @@ interface PropertyFormProps {
 
 const toNumber = (v: unknown) => (v === "" || v === null || v === undefined ? undefined : Number(v));
 
+/** Midi UTC : le jour choisi reste le même à Lomé, à Cotonou et sur le serveur. */
+const dayStamp = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T12:00:00.000Z`;
+
+const AMENITIES = ["WiFi", "AC", "Parking", "Cuisine", "Piscine", "Gym", "Petit-déjeuner", "Jardin", "Terrasse"];
+
+const STEP_OF: Record<string, number> = { pricePerNight: 1, pricePerMonth: 1, depositMonths: 1, advanceMonths: 1, agencyFee: 1, sanitaryScore: 1 };
+
 const steps = [
   { title: "Localisation & Caractéristiques", fields: ["location", "type", "bedrooms", "bathrooms", "area", "amenities"] },
   { title: "Photos & Prix", fields: ["pricePerNight", "pricePerMonth", "photos"] },
@@ -46,6 +54,7 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
   const [unavailableDates, setUnavailableDates] = useState<Date[]>(
     initialData?.availability?.map((a: any) => new Date(a.date)) || []
   );
+  const [removedPhotoIds, setRemovedPhotoIds] = useState<string[]>([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [geoLoading, setGeoLoading] = useState(false);
 
@@ -100,9 +109,8 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
         formData.append("photos", file);
       });
 
-      unavailableDates.forEach((date) => {
-        formData.append("unavailableDates", date.toISOString());
-      });
+      removedPhotoIds.forEach((id) => formData.append("removedPhotoIds", id));
+      unavailableDates.forEach((date) => formData.append("unavailableDates", dayStamp(date)));
 
       const method = initialData ? "PUT" : "POST";
       const url = initialData
@@ -114,17 +122,20 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
         body: formData,
       });
 
-      const responseData = await res.json();
+      const responseData = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        throw new Error(responseData.error || "Erreur inconnue");
+        throw new Error(res.status === 413 ? "Les photos sont trop lourdes. Envoyez-en moins à la fois." : responseData.error || "Rien n’a été enregistré. Réessayez.");
       }
 
       toast.success(initialData ? "Bien modifié." : "Bien créé.");
+      if (responseData.failedPhotos) {
+        toast.error(`${responseData.failedPhotos} photo(s) non envoyée(s). Rouvrez le bien pour les ajouter.`);
+      }
       router.push("/admin/properties");
       router.refresh();
     } catch (error: any) {
-      toast.error(error.message || "Échec de l'opération.");
+      toast.error(error?.message === "Failed to fetch" ? "Pas de connexion. Votre saisie est gardée, réessayez." : error?.message || "Échec de l'opération.");
     }
   };
 
@@ -144,28 +155,56 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
         const { lat, lon } = data[0];
         setValue("latitude", parseFloat(lat));
         setValue("longitude", parseFloat(lon));
-        toast.success("Coordonnées géocodées avec succès.");
+        toast.success("Adresse située sur la carte.");
       } else {
-        toast.error("Aucune coordonnée trouvée pour cette adresse.");
+        toast.error("Adresse introuvable. Essayez « Je suis sur place ».");
       }
     } catch {
-      toast.error("Erreur lors du géocodage.");
+      toast.error("La recherche d’adresse n’a pas répondu. Réessayez.");
     } finally {
       setGeoLoading(false);
     }
   };
 
-  const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
-  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
+  const locate = () => {
+    if (!navigator.geolocation) return toast.error("La position n’est pas disponible sur cet appareil.");
+    setGeoLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setValue("latitude", Number(coords.latitude.toFixed(6)));
+        setValue("longitude", Number(coords.longitude.toFixed(6)));
+        toast.success(`Position enregistrée, à ${Math.round(coords.accuracy)} m près.`);
+        setGeoLoading(false);
+      },
+      () => {
+        toast.error("Position refusée ou introuvable. Autorisez la localisation, puis réessayez.");
+        setGeoLoading(false);
+      },
+      { enableHighAccuracy: true, timeout: 20_000 }
+    );
+  };
+
+  const amenities = watch("amenities") || [];
+  const amenityChoices = [...new Set([...AMENITIES, ...(initialData?.amenities ?? [])])] as string[];
+  const existingPhotos = (initialData?.photos ?? []).filter((p: any) => !removedPhotoIds.includes(p.id));
+
+  const goTo = (step: number) => {
+    setCurrentStep(step);
+    window.scrollTo({ top: 0 });
+  };
+  const nextStep = () => goTo(Math.min(currentStep + 1, steps.length - 1));
+  const prevStep = () => goTo(Math.max(currentStep - 1, 0));
 
   const progress = ((currentStep + 1) / steps.length) * 100;
 
   return (
     <form
-      onSubmit={handleSubmit(handleFormSubmit, (invalid) =>
-        toast.error(Object.values(invalid).map((e: any) => e?.message).filter(Boolean).join(" · ") || "Vérifiez les champs.")
-      )}
-      className="space-y-6 bg-white rounded-2xl border border-zinc-200 p-4 sm:p-6"
+      onSubmit={handleSubmit(handleFormSubmit, (invalid) => {
+        // On ramène à la première étape à corriger au lieu de laisser chercher.
+        setCurrentStep(Math.min(...Object.keys(invalid).map((k) => STEP_OF[k] ?? 0)));
+        toast.error(Object.values(invalid).map((e: any) => e?.message).filter(Boolean).join(" · ") || "Vérifiez les champs.");
+      })}
+      className="space-y-6 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-6 max-sm:[&_input:not([type=checkbox])]:h-12 max-sm:[&_input]:text-base max-sm:[&_select]:h-12 max-sm:[&_select]:text-base max-sm:[&_textarea]:text-base"
     >
       <Progress value={progress} className="h-2" />
       <p className="text-sm text-muted">Étape {currentStep + 1} sur {steps.length}</p>
@@ -203,11 +242,14 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
               <label className="block text-sm font-medium mb-1">Adresse</label>
               <div className="flex gap-2">
                 <Input {...register("address")} placeholder="Adresse complète" className="flex-1" />
-                <Button type="button" variant="outline" onClick={handleGeocode} disabled={geoLoading}>
-                  {geoLoading ? "..." : "Géocoder"}
+                <Button type="button" variant="outline" onClick={handleGeocode} disabled={geoLoading} className="h-12 sm:h-10">
+                  {geoLoading ? "…" : "Situer"}
                 </Button>
               </div>
             </div>
+            <Button type="button" variant="outline" onClick={locate} disabled={geoLoading} className="h-12 gap-2 self-end sm:h-10">
+              <LocateFixed className="h-4 w-4 text-brand" aria-hidden /> {geoLoading ? "Recherche…" : "Je suis sur place"}
+            </Button>
             <div className="flex gap-2">
               <div className="flex-1">
                 <label className="block text-sm font-medium mb-1">Latitude</label>
@@ -233,21 +275,14 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Équipements</label>
-            <div className="flex flex-wrap gap-4">
-              {["WiFi", "AC", "Parking", "Cuisine", "Piscine", "Gym", "Petit-déjeuner", "Jardin", "Terrasse"].map((a) => (
-                <label key={a} className="flex items-center gap-2 text-sm">
+            <div className="flex flex-wrap gap-2">
+              {amenityChoices.map((a) => (
+                <label key={a} className="flex h-11 cursor-pointer items-center rounded-full border border-gray-300 px-4 text-sm font-medium has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
                   <input
                     type="checkbox"
-                    value={a}
-                    defaultChecked={initialData?.amenities?.includes(a)}
-                    onChange={(e) => {
-                      const current = watch("amenities") || [];
-                      if (e.target.checked) {
-                        setValue("amenities", [...current, a]);
-                      } else {
-                        setValue("amenities", current.filter((x: string) => x !== a));
-                      }
-                    }}
+                    className="sr-only"
+                    checked={amenities.includes(a)}
+                    onChange={(e) => setValue("amenities", e.target.checked ? [...amenities, a] : amenities.filter((x: string) => x !== a))}
                   />
                   {a}
                 </label>
@@ -305,13 +340,18 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Photos</label>
-            {initialData?.photos?.length > 0 && (
-              <p className="mb-2 text-sm text-amber-800">Ajouter de nouvelles photos remplace toutes les photos actuelles.</p>
-            )}
             <FileUpload
-              onUpload={(files) => setUploadedFiles((prev) => [...prev, ...files])}
-              existingFiles={initialData?.photos?.map((p: any) => ({ url: p.url, id: p.id })) || []}
+              files={uploadedFiles}
+              onChange={setUploadedFiles}
+              existing={existingPhotos}
+              onRemoveExisting={(id) => setRemovedPhotoIds((prev) => [...prev, id])}
             />
+            {removedPhotoIds.length > 0 && (
+              <p className="mt-2 text-sm text-muted">
+                {removedPhotoIds.length} photo(s) retirée(s) à l’enregistrement.{" "}
+                <button type="button" className="font-semibold text-brand" onClick={() => setRemovedPhotoIds([])}>Annuler</button>
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -336,26 +376,26 @@ export function PropertyForm({ initialData, agencies }: PropertyFormProps) {
             />
           </div>
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" {...register("published")} />
-              <span className="text-sm">Publier (visible sur le site)</span>
+            <label className="flex min-h-12 items-center gap-3">
+              <input type="checkbox" {...register("published")} className="h-6 w-6 accent-[#C2410C]" />
+              <span className="font-medium">Publier (visible sur le site)</span>
             </label>
           </div>
         </div>
       )}
 
       {/* Navigation entre étapes */}
-      <div className="flex justify-between pt-4 border-t">
-        <Button type="button" variant="outline" onClick={prevStep} disabled={currentStep === 0}>
+      <div className="flex justify-between gap-3 border-t border-zinc-200 bg-white pt-4 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:p-4 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <Button type="button" variant="outline" onClick={prevStep} disabled={currentStep === 0} className="h-12 px-6 sm:h-10">
           Précédent
         </Button>
         {currentStep < steps.length - 1 ? (
-          <Button type="button" onClick={nextStep}>
+          <Button key="next" type="button" onClick={nextStep} className="h-12 flex-1 shadow-none sm:h-10 lg:flex-none">
             Suivant
           </Button>
         ) : (
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Enregistrement..." : initialData ? "Modifier" : "Créer le bien"}
+          <Button key="save" type="submit" disabled={isSubmitting} className="h-12 flex-1 shadow-none sm:h-10 lg:flex-none">
+            {isSubmitting ? "Enregistrement..." : initialData ? "Enregistrer" : "Créer le bien"}
           </Button>
         )}
       </div>

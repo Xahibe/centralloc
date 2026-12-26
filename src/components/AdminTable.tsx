@@ -19,12 +19,14 @@ interface AdminTableProps<T> {
   emptyMessage?: string;
   searchText?: (item: T) => string;
   searchPlaceholder?: string;
+  /** Carte sur mesure pour le téléphone, à la place de la liste des colonnes. */
+  card?: (item: T) => React.ReactNode;
 }
 
 const normalize = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 // Tableau sur ordinateur, cartes empilées sur téléphone.
-export function AdminTable<T>({ data, columns, isLoading, emptyMessage = "Aucune donnée.", searchText, searchPlaceholder = "Rechercher…" }: AdminTableProps<T>) {
+export function AdminTable<T>({ data, columns, isLoading, emptyMessage = "Aucune donnée.", searchText, searchPlaceholder = "Rechercher…", card }: AdminTableProps<T>) {
   const [query, setQuery] = useState("");
 
   if (isLoading) {
@@ -42,7 +44,7 @@ export function AdminTable<T>({ data, columns, isLoading, emptyMessage = "Aucune
   return (
     <div className="space-y-3">
       {searchText && data.length > 0 && (
-        <label className="relative block max-w-sm">
+        <label className="relative block sm:max-w-sm">
           <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             type="search"
@@ -84,7 +86,7 @@ export function AdminTable<T>({ data, columns, isLoading, emptyMessage = "Aucune
           <ul className="space-y-3 md:hidden">
             {rows.map((item, idx) => (
               <li key={(item as { id?: string }).id ?? idx} className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-4 text-sm">
-                {columns.map((col) => (
+                {card ? card(item) : columns.map((col) => (
                   <div key={col.header} className="flex items-center justify-between gap-4">
                     <span className="text-muted">{col.header}</span>
                     <div className="min-w-0 break-words text-right">{col.accessor(item)}</div>

@@ -75,16 +75,11 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-neutral-50">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-lg p-8">
-        <div className="mb-6 flex items-center justify-center">
-          <span className="bg-orange-700 text-white text-xs px-2 py-0.5 rounded">
-            Admin
-          </span>
-        </div>
-        <h1 className="text-2xl font-bold text-center mb-6 text-neutral-900">
-          Administration CentralLoc
-        </h1>
+    <div className="min-h-screen flex items-center justify-center bg-neutral-50 p-4">
+      <div className="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 max-sm:[&_input]:h-12 max-sm:[&_input]:text-base max-sm:[&_button[type=submit]]:h-12">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/gestion-192x192.png" width={56} height={56} alt="" className="mx-auto mb-4" />
+        <h1 className="mb-6 text-center text-2xl font-bold text-ink">CentralLoc Gestion</h1>
 
         {step === "credentials" && (
           <form onSubmit={handleCredentials} className="space-y-4">

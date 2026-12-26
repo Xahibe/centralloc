@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { KpiCard, Panel, ColumnChart, BarList, Empty } from "@/components/admin/Charts";
@@ -14,12 +14,13 @@ async function load() {
   const now = new Date();
   const firstOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-  const [agencies, published, drafts, leadsThisMonth, unpaid, recentDates, byStatus, latest] = await Promise.all([
+  const [agencies, published, drafts, leadsThisMonth, unpaid, pending, recentDates, byStatus, latest] = await Promise.all([
     prisma.agency.count({ where: { active: true } }),
     prisma.property.count({ where: { published: true } }),
     prisma.property.count({ where: { published: false } }),
     prisma.lead.count({ where: { createdAt: { gte: firstOfThisMonth } } }),
-    prisma.invoice.aggregate({ where: { status: "UNPAID" }, _sum: { totalAmount: true } }),
+    prisma.invoice.aggregate({ where: { status: "UNPAID" }, _sum: { totalAmount: true }, _count: { _all: true } }),
+    prisma.lead.count({ where: { status: "SENT", property: { isNot: null } } }),
     prisma.lead.findMany({ where: { createdAt: { gte: sixMonthsAgo() } }, select: { createdAt: true } }),
     prisma.lead.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.lead.findMany({
@@ -34,6 +35,8 @@ async function load() {
     published,
     drafts,
     leadsThisMonth,
+    pending,
+    unpaidCount: unpaid._count._all,
     unpaidTotal: unpaid._sum.totalAmount || 0,
     months: lastSixMonths(recentDates.map((l) => l.createdAt)),
     statuses: byStatus.map((s) => ({ label: STATUS[s.status] ?? s.status, value: s._count._all })),
@@ -55,13 +58,37 @@ export default async function AdminDashboard() {
     );
   }
 
+  const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
+  const todo = [
+    { n: data.pending, href: "/admin/leads", text: plural(data.pending, "demande en attente", "demandes en attente") },
+    { n: data.drafts, href: "/admin/properties", text: plural(data.drafts, "bien masqué", "biens masqués") },
+    { n: data.unpaidCount, href: "/admin/invoices", text: plural(data.unpaidCount, "facture impayée", "factures impayées") },
+  ].filter((t) => t.n > 0);
+
   return (
     <div>
-      <PageHeader title="Tableau de bord" subtitle="Vue d’ensemble de votre activité">
-        <Link href="/admin/properties/new" className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">
+      <PageHeader title="Tableau de bord">
+        <Link href="/admin/properties/new" className="hidden items-center gap-2 rounded-full bg-brand lg:inline-flex px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">
           <Plus className="h-4 w-4" /> Ajouter un bien
         </Link>
       </PageHeader>
+
+      <section className="mb-4 rounded-2xl bg-ink p-5 text-white">
+        <h2 className="text-xl font-bold">{todo.length ? "À traiter" : "Tout est à jour"}</h2>
+        {todo.length ? (
+          <ul className="mt-2 divide-y divide-white/15">
+            {todo.map((t) => (
+              <li key={t.href}>
+                <Link href={t.href} className="flex h-14 items-center justify-between text-base font-medium">
+                  {t.text} <ChevronRight className="h-5 w-5 text-white/60" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-white/70">Aucune demande en attente.</p>
+        )}
+      </section>
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <KpiCard label="Demandes ce mois" value={data.leadsThisMonth} />
